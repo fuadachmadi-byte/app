@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>POS Kasir & Service Komputer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f5f7fa;
+      padding: 20px;
+      color: #333;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 25px;
+      padding: 15px;
+      background: #2c3e50;
+      color: white;
+      border-radius: 10px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    section {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+    h2 {
+      margin-bottom: 15px;
+      color: #2980b9;
+    }
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+    }
+    button {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .btn-add {
+      background: #2ecc71;
+      color: white;
+    }
+    .btn-add:hover {
+      background: #27ae60;
+    }
+    .btn-print {
+      background: #9b59b6;
+      color: white;
+      padding: 10px 20px;
+      margin-top: 15px;
+      width: 100%;
+    }
+    .btn-print:hover {
+      background: #8e44ad;
+    }
+    .keranjang-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+    }
+    .hapus {
+      background: #e74c3c;
+      color: white;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+    .total {
+      font-size: 1.3em;
+      font-weight: bold;
+      margin: 15px 0;
+      color: #27ae60;
+      text-align: right;
+    }
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    input, select, textarea {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+    #struk {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>💻 POS Kasir & Service "TECH FIX"</h1>
+      <p>Sistem Kasir + Layanan Perbaikan Komputer</p>
+    </header>
+
+    <div class="grid">
+      <!-- Produk -->
+      <section>
+        <h2>🛒 Produk</h2>
+        <div id="produk-list"></div>
+      </section>
+
+      <!-- Layanan Service -->
+      <section>
+        <h2>🔧 Layanan Perbaikan</h2>
+        <div id="service-list"></div>
+      </section>
+    </div>
+
+    <!-- Keranjang -->
+    <section>
+      <h2>🧾 Keranjang Transaksi</h2>
+      <div id="keranjang-list"></div>
+      <div class="total">Total: Rp <span id="total-harga">0</span></div>
+      <button class="btn-print" onclick="cetakStruk()">🖨️ Cetak Struk</button>
+    </section>
+  </div>
+
+  <!-- Area Cetak (Tersembunyi) -->
+  <div id="struk">
+    <div id="struk-content"></div>
+  </div>
+
+  <script>
+    // === DATA ===
+    const produk = [
+      { id: 1, nama: "Laptop ASUS Vivobook", harga: 8500000, tipe: "produk" },
+      { id: 2, nama: "Mouse Logitech", harga: 150000, tipe: "produk" },
+      { id: 3, nama: "Keyboard Mechanical", harga: 750000, tipe: "produk" },
+      { id: 4, nama: "RAM 8GB DDR4", harga: 350000, tipe: "produk" }
+    ];
+
+    const layanan = [
+      { id: 101, nama: "Pembersihan & Perawatan", harga: 150000, tipe: "service" },
+      { id: 102, nama: "Ganti Thermal Paste", harga: 100000, tipe: "service" },
+      { id: 103, nama: "Instal Ulang Windows", harga: 120000, tipe: "service" },
+      { id: 104, nama: "Perbaikan Hardware", harga: 250000, tipe: "service" }
+    ];
+
+    let keranjang = JSON.parse(localStorage.getItem('keranjang')) || [];
+
+    // === RENDER ===
+    function renderProduk() {
+      const el = document.getElementById('produk-list');
+      el.innerHTML = produk.map(p => `
+        <div class="item">
+          <span>${p.nama}</span>
+          <div>
+            Rp ${p.harga.toLocaleString('id-ID')}
+            <button class="btn-add" onclick="tambahKeKeranjang(${p.id}, 'produk')">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderLayanan() {
+      const el = document.getElementById('service-list');
+      el.innerHTML = layanan.map(s => `
+        <div class="item">
+          <span>${s.nama}</span>
+          <div>
+            Rp ${s.harga.toLocaleString('id-ID')}
+            <button class="btn-add" onclick="tambahKeKeranjang(${s.id}, 'service')">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderKeranjang() {
+      const list = document.getElementById('keranjang-list');
+      const totalEl = document.getElementById('total-harga');
+
+      if (keranjang.length === 0) {
+        list.innerHTML = '<p>Keranjang kosong</p>';
+        totalEl.textContent = '0';
+        return;
+      }
+
+      list.innerHTML = keranjang.map((item, i) => `
+        <div class="keranjang-item">
+          <span>${item.nama}</span>
+          <div>
+            Rp ${item.harga.toLocaleString('id-ID')}
+            <button class="hapus" onclick="hapusDariKeranjang(${i})">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+
+      const total = keranjang.reduce((sum, item) => sum + item.harga, 0);
+      totalEl.textContent = total.toLocaleString('id-ID');
+    }
+
+    // === FUNGSI KERANJANG ===
+    function tambahKeKeranjang(id, tipe) {
+      let item;
+      if (tipe === 'produk') {
+        item = produk.find(p => p.id === id);
+      } else {
+        item = layanan.find(s => s.id === id);
+      }
+      if (item) {
+        keranjang.push({ ...item });
+        simpanKeranjang();
+        renderKeranjang();
+      }
+    }
+
+    function hapusDariKeranjang(index) {
+      keranjang.splice(index, 1);
+      simpanKeranjang();
+      renderKeranjang();
+    }
+
+    function simpanKeranjang() {
+      localStorage.setItem('keranjang', JSON.stringify(keranjang));
+    }
+
+    // === CETAK STRUK ===
+    function cetakStruk() {
+      if (keranjang.length === 0) {
+        alert("Keranjang masih kosong!");
+        return;
+      }
+
+      const now = new Date();
+      const tanggal = now.toLocaleDateString('id-ID');
+      const waktu = now.toLocaleTimeString('id-ID');
+
+      let strukHTML = `
+        <div style="width: 300px; font-family: monospace; font-size: 14px;">
+          <center>
+            <h2>TECH FIX</h2>
+            <p>Jl. Teknologi No. 123</p>
+            <p>Telp: 0812-3456-7890</p>
+            <hr>
+            <p>${tanggal} ${waktu}</p>
+            <hr>
+          </center>
+          <div style="text-align: left;">
+      `;
+
+      keranjang.forEach(item => {
+        const nama = item.nama.length > 25 ? item.nama.substring(0, 25) + "..." : item.nama;
+        strukHTML += `<div style="display: flex; justify-content: space-between;">
+          <span>${nama}</span>
+          <span>Rp ${item.harga.toLocaleString('id-ID')}</span>
+        </div>`;
+      });
+
+      const total = keranjang.reduce((sum, item) => sum + item.harga, 0);
+      strukHTML += `
+          </div>
+          <hr>
+          <div style="text-align: right; font-weight: bold;">
+            TOTAL: Rp ${total.toLocaleString('id-ID')}
+          </div>
+          <center>
+            <p>Terima kasih atas kunjungan Anda!</p>
+            <p>Barang yang sudah dibeli tidak dapat dikembalikan</p>
+          </center>
+        </div>
+      `;
+
+      const printWindow = window.open('', '_blank');
+      printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Struk Pembayaran</title>
+          <style>
+            body { margin: 0; padding: 10px; }
+            @media print {
+              body { margin: 0; }
+            }
+          </style>
+        </head>
+        <body onload="window.print(); setTimeout(() => window.close(), 100);">
+          ${strukHTML}
+        </body>
+        </html>
+      `);
+      printWindow.document.close();
+
+      // Reset keranjang setelah cetak
+      keranjang = [];
+      simpanKeranjang();
+      renderKeranjang();
+    }
+
+    // === INISIALISASI ===
+    renderProduk();
+    renderLayanan();
+    renderKeranjang();
+  </script>
+</body>
+</html>

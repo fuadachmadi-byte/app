@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced File Manager with MySQL Simulator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/monokai.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/htmlmixed/htmlmixed.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/css/css.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/javascript/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/application/json.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/sql/sql.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/selection/active-line.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/edit/matchbrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/edit/closebrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/fold/foldcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/fold/foldgutter.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/fold/brace-fold.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/fold/xml-fold.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/scroll/annotatescrollbar.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/search/searchcursor.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/search/search.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 280px 1fr 400px;
+            gap: 20px;
+            height: calc(100vh - 40px);
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px 0;
+            grid-column: 1 / -1;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        header p {
+            opacity: 0.8;
+            font-size: 1.1rem;
+        }
+        
+        .file-manager {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .file-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            padding: 10px 12px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(45deg, #ff6b6b, #ffa502);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+            text-align: center;
+            white-space: nowrap;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+        
+        .btn.delete {
+            background: linear-gradient(45deg, #ff4757, #ff6b81);
+        }
+        
+        .btn.save {
+            background: linear-gradient(45deg, #00b894, #00cec9);
+        }
+        
+        .btn.download {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+        }
+        
+        .btn.json {
+            background: linear-gradient(45deg, #9b59b6, #8e44ad);
+        }
+        
+        .btn.database {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+        }
+        
+        .btn.mysql {
+            background: linear-gradient(45deg, #007bff, #0056b3);
+        }
+        
+        .btn.fullscreen {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+        }
+        
+        .btn.connect {
+            background: linear-gradient(45deg, #28a745, #218838);
+        }
+        
+        .file-list {
+            flex: 1;
+            overflow-y: auto;
+            background: rgba(25, 25, 35, 0.8);
+            border-radius: 10px;
+            padding: 10px;
+        }
+        
+        .file-item {
+            padding: 12px 15px;
+            margin: 6px 0;
+            background: rgba(45, 45, 65, 0.8);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+        
+        .file-item:hover {
+            background: rgba(65, 65, 85, 0.8);
+            transform: translateX(3px);
+        }
+        
+        .file-item.active {
+            background: rgba(75, 75, 105, 0.8);
+            border-left: 3px solid #4CAF50;
+        }
+        
+        .file-item .file-name {
+            font-weight: bold;
+            margin-bottom: 2px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .file-item .file-name::before {
+            content: "📄";
+        }
+        
+        .file-item.json .file-name::before {
+            content: "🧾";
+        }
+        
+        .file-item.database .file-name::before {
+            content: "🗄️";
+        }
+        
+        .file-item.mysql .file-name::before {
+            content: "⚙️";
+        }
+        
+        .file-item .file-info {
+            font-size: 0.75rem;
+            opacity: 0.7;
+        }
+        
+        .editor-panel {
+            display: flex;
+            flex-direction: column;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .editor-tabs {
+            display: flex;
+            background: rgba(25, 25, 35, 0.8);
+            padding: 0 10px;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #4CAF50 #2c3e50;
+        }
+        
+        .editor-tabs::-webkit-scrollbar {
+            height: 6px;
+        }
+        
+        .editor-tabs::-webkit-scrollbar-track {
+            background: #2c3e50;
+        }
+        
+        .editor-tabs::-webkit-scrollbar-thumb {
+            background: #4CAF50;
+            border-radius: 3px;
+        }
+        
+        .tab {
+            padding: 12px 16px;
+            background: rgba(45, 45, 65, 0.8);
+            border: none;
+            color: #aaa;
+            cursor: pointer;
+            border-radius: 8px 8px 0 0;
+            margin-right: 5px;
+            white-space: nowrap;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+        
+        .tab:hover {
+            background: rgba(65, 65, 85, 0.8);
+        }
+        
+        .tab.active {
+            background: rgba(75, 75, 105, 0.8);
+            color: white;
+            border-bottom: 2px solid #4CAF50;
+        }
+        
+        .tab .close-btn {
+            margin-left: 8px;
+            color: #ff6b6b;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .tab .close-btn:hover {
+            color: #ff4757;
+        }
+        
+        .editor-toolbar {
+            padding: 8px 15px;
+            background: rgba(25, 25, 35, 0.8);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .editor-toolbar select,
+        .editor-toolbar button {
+            padding: 6px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            background: rgba(45, 45, 65, 0.8);
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        
+        .editor-toolbar button:hover {
+            background: rgba(65, 65, 85, 0.8);
+        }
+        
+        .editor-header {
+            padding: 12px 15px;
+            background: rgba(35, 35, 55, 0.8);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .editor-header h2 {
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .editor-header h2::before {
+            content: "📝";
+        }
+        
+        .editor-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .editor-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .CodeMirror {
+            height: 100%;
+            font-size: 14px;
+        }
+        
+        .tools-panel {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+        
+        .tools-header {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .tools-header.mysql::before {
+            content: "⚙️";
+        }
+        
+        .tools-header.json::before {
+            content: "🧾";
+        }
+        
+        .tool-section {
+            margin-bottom: 20px;
+            background: rgba(25, 25, 35, 0.6);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .tool-section h3 {
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+            color: #4CAF50;
+        }
+        
+        .tool-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        
+        .tool-btn {
+            padding: 8px 10px;
+            border: none;
+            border-radius: 6px;
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s ease;
+        }
+        
+        .tool-btn:hover {
+            transform: scale(1.02);
+            background: linear-gradient(45deg, #2980b9, #3498db);
+        }
+        
+        .json-viewer {
+            background: rgba(25, 25, 35, 0.6);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .json-key {
+            color: #f92672;
+            font-weight: bold;
+        }
+        
+        .json-string {
+            color: #e6db74;
+        }
+        
+        .json-number {
+            color: #ae81ff;
+        }
+        
+        .json-boolean {
+            color: #a6e22e;
+        }
+        
+        .json-null {
+            color: #fd971f;
+        }
+        
+        .database-panel {
+            background: rgba(25, 25, 35, 0.6);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .table-header {
+            display: flex;
+            background: rgba(45, 45, 65, 0.8);
+            padding: 10px;
+            font-weight: bold;
+            border-radius: 5px;
+            margin-bottom: 5px;
+        }
+        
+        .table-row {
+            display: flex;
+            background: rgba(65, 65, 85, 0.6);
+            padding: 8px;
+            margin-bottom: 3px;
+            border-radius: 3px;
+        }
+        
+        .table-cell {
+            flex: 1;
+            padding: 0 5px;
+            font-size: 0.85rem;
+        }
+        
+        .mysql-connection {
+            background: rgba(25, 25, 35, 0.6);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .connection-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .form-group label {
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+        
+        .form-group input {
+            padding: 8px;
+            border: 1px solid #444;
+            border-radius: 4px;
+            background: #333;
+            color: white;
+            font-size: 0.9rem;
+        }
+        
+        .mysql-tables {
+            background: rgba(25, 25, 35, 0.6);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .table-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .table-item {
+            padding: 8px 12px;
+            background: rgba(45, 45, 65, 0.6);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .table-item:hover {
+            background: rgba(65, 65, 85, 0.6);
+        }
+        
+        .table-item.active {
+            background: rgba(75, 75, 105, 0.6);
+            border-left: 3px solid #007bff;
+        }
+        
+        .query-results {
+            background: rgba(25, 25, 35, 0.6);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .stats-bar {
+            padding: 8px 15px;
+            background: rgba(25, 25, 35, 0.8);
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #aaa;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: #4CAF50;
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transform: translateX(200%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            font-weight: bold;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.error {
+            background: #ff4757;
+        }
+        
+        .notification.mysql {
+            background: linear-gradient(45deg, #007bff, #0056b3);
+        }
+        
+        /* Fullscreen mode */
+        .fullscreen-editor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1000;
+            background: #1e1e1e;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .fullscreen-header {
+            padding: 15px 20px;
+            background: #252526;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3c3c3c;
+        }
+        
+        .fullscreen-header h2 {
+            font-size: 1.3rem;
+            color: #fff;
+        }
+        
+        .fullscreen-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .fullscreen-actions .btn {
+            padding: 8px 12px;
+            font-size: 0.9rem;
+        }
+        
+        .fullscreen-container {
+            flex: 1;
+            position: relative;
+        }
+        
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 250px 1fr;
+                grid-template-rows: auto 1fr;
+            }
+            .tools-panel {
+                grid-column: 1 / -1;
+                grid-row: 3;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            .file-manager {
+                height: 350px;
+            }
+            .editor-panel {
+                height: 500px;
+            }
+            .tools-panel {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Advanced File Manager with MySQL Simulator</h1>
+            <p>File manager with HTML/JSON editor, simulated MySQL database, and fullscreen editing</p>
+        </header>
+        
+        <div class="file-manager">
+            <div class="file-actions">
+                <button class="btn" id="newHtmlBtn">📄 New HTML</button>
+                <button class="btn json" id="newJsonBtn">🧾 New JSON</button>
+                <button class="btn database" id="newDbBtn">🗄️ New DB</button>
+                <button class="btn mysql" id="newMysqlBtn">⚙️ New SQL</button>
+                <button class="btn save" id="saveFileBtn">💾 Save</button>
+                <button class="btn download" id="downloadFileBtn">⬇️ Download</button>
+                <button class="btn delete" id="deleteFileBtn">🗑️ Delete</button>
+                <button class="btn" id="formatBtn">✨ Format</button>
+            </div>
+            <div class="file-list" id="fileList">
+                <!-- File items will be generated here -->
+            </div>
+        </div>
+        
+        <div class="editor-panel">
+            <div class="editor-tabs" id="editorTabs">
+                <!-- Tabs will be generated here -->
+            </div>
+            <div class="editor-toolbar">
+                <select id="modeSelect">
+                    <option value="htmlmixed">HTML</option>
+                    <option value="css">CSS</option>
+                    <option value="javascript">JavaScript</option>
+                    <option value="application/json">JSON</option>
+                    <option value="text/x-sql">SQL</option>
+                </select>
+                <button id="boldBtn">B</button>
+                <button id="italicBtn">I</button>
+                <button id="underlineBtn">U</button>
+                <button id="linkBtn">🔗 Link</button>
+                <button id="imageBtn">🖼️ Image</button>
+                <button id="codeBtn">&lt;/&gt;</button>
+            </div>
+            <div class="editor-header">
+                <h2 id="currentFile">No file selected</h2>
+                <div class="editor-actions">
+                    <button class="btn fullscreen" id="fullscreenBtn">⛶ Fullscreen</button>
+                </div>
+            </div>
+            <div class="editor-container">
+                <textarea id="codeEditor"></textarea>
+            </div>
+            <div class="stats-bar">
+                <span id="charCount">Characters: 0</span>
+                <span id="lineCount">Lines: 1</span>
+            </div>
+        </div>
+        
+        <div class="tools-panel">
+            <div class="tools-header mysql">MySQL Database</div>
+            
+            <div class="tool-section">
+                <h3>Database Connection</h3>
+                <div class="mysql-connection">
+                    <div class="connection-form">
+                        <div class="form-group">
+                            <label for="hostInput">Host</label>
+                            <input type="text" id="hostInput" value="localhost" placeholder="localhost">
+                        </div>
+                        <div class="form-group">
+                            <label for="portInput">Port</label>
+                            <input type="text" id="portInput" value="3306" placeholder="3306">
+                        </div>
+                        <div class="form-group">
+                            <label for="userInput">Username</label>
+                            <input type="text" id="userInput" value="root" placeholder="root">
+                        </div>
+                        <div class="form-group">
+                            <label for="passwordInput">Password</label>
+                            <input type="password" id="passwordInput" value="password" placeholder="••••••••">
+                        </div>
+                        <div class="form-group">
+                            <label for="databaseInput">Database</label>
+                            <input type="text" id="databaseInput" value="myapp" placeholder="myapp">
+                        </div>
+                        <button class="btn connect" id="connectBtn">🔌 Connect</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tool-section">
+                <h3>Database Tables</h3>
+                <div class="mysql-tables">
+                    <div class="table-list" id="tableList">
+                        <div class="table-item active">users</div>
+                        <div class="table-item">products</div>
+                        <div class="table-item">orders</div>
+                        <div class="table-item">categories</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tool-section">
+                <h3>Query Results</h3>
+                <div class="query-results" id="queryResults">
+                    <div class="empty-state">
+                        <p>Run a SQL query to see results</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tools-header json">Data Tools</div>
+            
+            <div class="tool-section">
+                <h3>JSON Viewer</h3>
+                <div class="json-viewer" id="jsonViewer">
+                    <div class="empty-state">
+                        <p>Select a JSON file to view formatted data</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tool-section">
+                <h3>Database Table</h3>
+                <div class="database-panel" id="databasePanel">
+                    <div class="empty-state">
+                        <p>Select a database file to view table data</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tool-section">
+                <h3>HTML Elements</h3>
+                <div class="tool-buttons">
+                    <button class="tool-btn" data-tag="h1">H1</button>
+                    <button class="tool-btn" data-tag="h2">H2</button>
+                    <button class="tool-btn" data-tag="p">Paragraph</button>
+                    <button class="tool-btn" data-tag="div">Div</button>
+                    <button class="tool-btn" data-tag="span">Span</button>
+                    <button class="tool-btn" data-tag="a">Link</button>
+                    <button class="tool-btn" data-tag="img">Image</button>
+                    <button class="tool-btn" data-tag="button">Button</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">File saved successfully!</div>
+
+    <script>
+        // Mock database data
+        const mockDatabase = {
+            users: [
+                { id: 1, name: "John Doe", email: "john@example.com", age: 30, role: "admin" },
+                { id: 2, name: "Jane Smith", email: "jane@example.com", age: 25, role: "user" },
+                { id: 3, name: "Bob Johnson", email: "bob@example.com", age: 35, role: "user" },
+                { id: 4, name: "Alice Brown", email: "alice@example.com", age: 28, role: "moderator" }
+            ],
+            products: [
+                { id: 1, name: "Laptop", price: 999.99, category: "Electronics" },
+                { id: 2, name: "Mouse", price: 29.99, category: "Electronics" },
+                { id: 3, name: "Keyboard", price: 79.99, category: "Electronics" }
+            ],
+            orders: [
+                { id: 1, user_id: 1, total: 1029.98, status: "completed" },
+                { id: 2, user_id: 2, total: 29.99, status: "pending" }
+            ],
+            categories: [
+                { id: 1, name: "Electronics", description: "Electronic devices" },
+                { id: 2, name: "Books", description: "Books and publications" }
+            ]
+        };
+        
+        // File data storage (in memory)
+        let files = [
+            {
+                id: '1',
+                name: 'index.html',
+                content: `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            padding: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        p {
+            font-size: 1.2em;
+            opacity: 0.9;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>HTML Editor</h1>
+    <p>Use the enhanced tools panel to quickly insert HTML elements and layouts. Edit your HTML files and download them when ready!</p>
+    <div class="card">
+        <p>Try creating a responsive card layout using the tools panel on the right.</p>
+    </div>
+</body>
+</html>`,
+                type: 'html',
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            },
+            {
+                id: '2',
+                name: 'data.json',
+                content: `{
+  "users": [
+    {
+      "id": 1,
+      "name": "John Doe",
+      "email": "john@example.com",
+      "age": 30
+    },
+    {
+      "id": 2,
+      "name": "Jane Smith",
+      "email": "jane@example.com",
+      "age": 25
+    },
+    {
+      "id": 3,
+      "name": "Bob Johnson",
+      "email": "bob@example.com",
+      "age": 35
+    }
+  ],
+  "settings": {
+    "theme": "dark",
+    "notifications": true,
+    "language": "en"
+  }
+}`,
+                type: 'json',
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            },
+            {
+                id: '3',
+                name: 'users.db',
+                content: `[
+  {"id": 1, "name": "John Doe", "email": "john@example.com", "age": 30, "role": "admin"},
+  {"id": 2, "name": "Jane Smith", "email": "jane@example.com", "age": 25, "role": "user"},
+  {"id": 3, "name": "Bob Johnson", "email": "bob@example.com", "age": 35, "role": "user"},
+  {"id": 4, "name": "Alice Brown", "email": "alice@example.com", "age": 28, "role": "moderator"}
+]`,
+                type: 'database',
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            },
+            {
+                id: '4',
+                name: 'queries.sql',
+                content: `-- Sample MySQL Queries
+SELECT * FROM users WHERE age > 25;
+SELECT name, email FROM users ORDER BY name;
+SELECT COUNT(*) as total_users FROM users;
+SELECT u.name, p.name as product 
+FROM users u 
+JOIN orders o ON u.id = o.user_id 
+JOIN products p ON o.product_id = p.id;`,
+                type: 'mysql',
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            }
+        ];
+        
+        let currentFileId = null;
+        let editor = null;
+        let openTabs = [];
+        let fullscreenMode = false;
+        let fullscreenElement = null;
+        let currentTable = 'users';
+        
+        // Snippets for quick insertion
+        const snippets = {
+            container: `<div class="container">
+    <!-- Your content here -->
+</div>`,
+            grid: `<div class="grid-container">
+    <div class="grid-item">Item 1</div>
+    <div class="grid-item">Item 2</div>
+    <div class="grid-item">Item 3</div>
+</div>
+
+<style>
+.grid-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+.grid-item {
+    background: #f0f0f0;
+    padding: 20px;
+    text-align: center;
+    border-radius: 8px;
+}
+</style>`,
+            flex: `<div class="flex-container">
+    <div class="flex-item">Item 1</div>
+    <div class="flex-item">Item 2</div>
+    <div class="flex-item">Item 3</div>
+</div>
+
+<style>
+.flex-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+}
+.flex-item {
+    background: #f0f0f0;
+    padding: 20px;
+    text-align: center;
+    border-radius: 8px;
+    flex: 1;
+}
+</style>`,
+            card: `<div class="card">
+    <h3>Card Title</h3>
+    <p>Card content goes here.</p>
+    <button>Click me</button>
+</div>
+
+<style>
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    max-width: 300px;
+    margin: 10px;
+}
+.card h3 {
+    margin-bottom: 10px;
+    color: #333;
+}
+.card p {
+    margin-bottom: 15px;
+    color: #666;
+}
+.card button {
+    background: #007bff;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.card button:hover {
+    background: #0056b3;
+}
+</style>`
+        };
+        
+        // Initialize CodeMirror editor
+        function initEditor() {
+            editor = CodeMirror.fromTextArea(document.getElementById('codeEditor'), {
+                mode: 'htmlmixed',
+                theme: 'monokai',
+                lineNumbers: true,
+                autoCloseTags: true,
+                autoCloseBrackets: true,
+                matchBrackets: true,
+                autoMatchParens: true,
+                closeBrackets: true,
+                styleActiveLine: true,
+                foldGutter: true,
+                gutters: ["CodeMirror-linenumbers", "CodeMirror-foldgutter"],
+                indentUnit: 2,
+                tabSize: 2,
+                indentWithTabs: false,
+                lineWrapping: true,
+                lineWiseCopyCut: true,
+                extraKeys: {
+                    "Ctrl-Space": "autocomplete",
+                    "Tab": "indentMore",
+                    "Shift-Tab": "indentLess",
+                    "Ctrl-F": "findPersistent",
+                    "Ctrl-G": "findNext",
+                    "Ctrl-Shift-G": "findPrev"
+                }
+            });
+            
+            // Update stats
+            editor.on('change', function() {
+                updateStats();
+            });
+            
+            // Update mode when selection changes
+            document.getElementById('modeSelect').addEventListener('change', function() {
+                editor.setOption('mode', this.value);
+            });
+        }
+        
+        // Render file list
+        function renderFileList() {
+            const fileList = document.getElementById('fileList');
+            fileList.innerHTML = '';
+            
+            files.forEach(file => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                if (file.type === 'json') {
+                    fileItem.classList.add('json');
+                } else if (file.type === 'database') {
+                    fileItem.classList.add('database');
+                } else if (file.type === 'mysql') {
+                    fileItem.classList.add('mysql');
+                }
+                if (file.id === currentFileId) {
+                    fileItem.classList.add('active');
+                }
+                
+                const date = new Date(file.updatedAt);
+                const formattedDate = date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+                
+                fileItem.innerHTML = `
+                    <div class="file-name">${file.name}</div>
+                    <div class="file-info">Modified: ${formattedDate}</div>
+                `;
+                
+                fileItem.addEventListener('click', () => {
+                    openFileInTab(file.id);
+                });
+                
+                fileList.appendChild(fileItem);
+            });
+        }
+        
+        // Render editor tabs
+        function renderEditorTabs() {
+            const tabsContainer = document.getElementById('editorTabs');
+            tabsContainer.innerHTML = '';
+            
+            openTabs.forEach(tab => {
+                const tabElement = document.createElement('button');
+                tabElement.className = 'tab';
+                if (tab.id === currentFileId) {
+                    tabElement.classList.add('active');
+                }
+                
+                const file = files.find(f => f.id === tab.id);
+                const fileName = file ? file.name : 'Unknown';
+                
+                tabElement.innerHTML = `
+                    ${fileName}
+                    <span class="close-btn" data-id="${tab.id}">×</span>
+                `;
+                
+                tabElement.addEventListener('click', () => {
+                    openFileInTab(tab.id);
+                });
+                
+                tabElement.querySelector('.close-btn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    closeTab(tab.id);
+                });
+                
+                tabsContainer.appendChild(tabElement);
+            });
+        }
+        
+        // Open file in new tab
+        function openFileInTab(fileId) {
+            const file = files.find(f => f.id === fileId);
+            if (!file) return;
+            
+            // Check if tab already exists
+            const existingTab = openTabs.find(tab => tab.id === fileId);
+            if (!existingTab) {
+                openTabs.push({ id: fileId });
+            }
+            
+            currentFileId = fileId;
+            document.getElementById('currentFile').textContent = file.name;
+            editor.setValue(file.content);
+            updateStats();
+            renderFileList();
+            renderEditorTabs();
+            
+            // Set mode based on file type
+            const modeSelect = document.getElementById('modeSelect');
+            if (file.type === 'json') {
+                modeSelect.value = 'application/json';
+                displayJSON(file.content);
+                document.getElementById('databasePanel').innerHTML = `<div class="empty-state"><p>Select a database file to view table data</p></div>`;
+            } else if (file.type === 'database') {
+                modeSelect.value = 'application/json';
+                displayDatabase(file.content);
+                document.getElementById('jsonViewer').innerHTML = `<div class="empty-state"><p>Select a JSON file to view formatted data</p></div>`;
+            } else if (file.type === 'mysql') {
+                modeSelect.value = 'text/x-sql';
+                document.getElementById('jsonViewer').innerHTML = `<div class="empty-state"><p>Select a JSON file to view formatted data</p></div>`;
+                document.getElementById('databasePanel').innerHTML = `<div class="empty-state"><p>Select a database file to view table data</p></div>`;
+            } else {
+                modeSelect.value = 'htmlmixed';
+                document.getElementById('jsonViewer').innerHTML = `<div class="empty-state"><p>Select a JSON file to view formatted data</p></div>`;
+                document.getElementById('databasePanel').innerHTML = `<div class="empty-state"><p>Select a database file to view table data</p></div>`;
+            }
+            editor.setOption('mode', modeSelect.value);
+        }
+        
+        // Close tab
+        function closeTab(fileId) {
+            openTabs = openTabs.filter(tab => tab.id !== fileId);
+            
+            if (currentFileId === fileId) {
+                if (openTabs.length > 0) {
+                    openFileInTab(openTabs[openTabs.length - 1].id);
+                } else {
+                    currentFileId = null;
+                    editor.setValue('');
+                    document.getElementById('currentFile').textContent = 'No file selected';
+                    updateStats();
+                    document.getElementById('jsonViewer').innerHTML = `<div class="empty-state"><p>Select a JSON file to view formatted data</p></div>`;
+                    document.getElementById('databasePanel').innerHTML = `<div class="empty-state"><p>Select a database file to view table data</p></div>`;
+                }
+            }
+            
+            renderEditorTabs();
+        }
+        
+        // Format JSON for display
+        function formatJSONForDisplay(obj, indent = 0) {
+            const spaces = '  '.repeat(indent);
+            if (obj === null) return `<span class="json-null">null</span>`;
+            if (typeof obj === 'string') return `<span class="json-string">"${obj}"</span>`;
+            if (typeof obj === 'number') return `<span class="json-number">${obj}</span>`;
+            if (typeof obj === 'boolean') return `<span class="json-boolean">${obj}</span>`;
+            if (Array.isArray(obj)) {
+                if (obj.length === 0) return '[ ]';
+                let html = '[<br>';
+                obj.forEach((item, index) => {
+                    html += `${spaces}  ${formatJSONForDisplay(item, indent + 1)}${index < obj.length - 1 ? ',' : ''}<br>`;
+                });
+                html += `${spaces}]`;
+                return html;
+            }
+            if (typeof obj === 'object') {
+                const keys = Object.keys(obj);
+                if (keys.length === 0) return '{ }';
+                let html = '{<br>';
+                keys.forEach((key, index) => {
+                    html += `${spaces}  <span class="json-key">"${key}"</span>: ${formatJSONForDisplay(obj[key], indent + 1)}${index < keys.length - 1 ? ',' : ''}<br>`;
+                });
+                html += `${spaces}}`;
+                return html;
+            }
+            return obj;
+        }
+        
+        // Display JSON in viewer
+        function displayJSON(content) {
+            const jsonViewer = document.getElementById('jsonViewer');
+            try {
+                const parsed = JSON.parse(content);
+                const formatted = formatJSONForDisplay(parsed);
+                jsonViewer.innerHTML = `<pre>${formatted}</pre>`;
+            } catch (e) {
+                jsonViewer.innerHTML = `<div class="empty-state"><p>Invalid JSON format</p></div>`;
+            }
+        }
+        
+        // Display database table
+        function displayDatabase(content) {
+            const databasePanel = document.getElementById('databasePanel');
+            try {
+                const data = JSON.parse(content);
+                if (!Array.isArray(data) || data.length === 0) {
+                    databasePanel.innerHTML = `<div class="empty-state"><p>No data available</p></div>`;
+                    return;
+                }
+                
+                const headers = Object.keys(data[0]);
+                let html = '<div class="table-header">';
+                headers.forEach(header => {
+                    html += `<div class="table-cell">${header}</div>`;
+                });
+                html += '</div>';
+                
+                data.forEach(row => {
+                    html += '<div class="table-row">';
+                    headers.forEach(header => {
+                        html += `<div class="table-cell">${row[header] || ''}</div>`;
+                    });
+                    html += '</div>';
+                });
+                
+                databasePanel.innerHTML = html;
+            } catch (e) {
+                databasePanel.innerHTML = `<div class="empty-state"><p>Invalid database format</p></div>`;
+            }
+        }
+        
+        // Simulate MySQL query execution
+        function executeSQLQuery(query) {
+            const resultsPanel = document.getElementById('queryResults');
+            
+            // Simple query parser (simulated)
+            query = query.trim().toLowerCase();
+            
+            if (query.startsWith('select * from users')) {
+                displayQueryResults(mockDatabase.users);
+            } else if (query.startsWith('select * from products')) {
+                displayQueryResults(mockDatabase.products);
+            } else if (query.startsWith('select * from orders')) {
+                displayQueryResults(mockDatabase.orders);
+            } else if (query.startsWith('select * from categories')) {
+                displayQueryResults(mockDatabase.categories);
+            } else if (query.includes('count(*)') && query.includes('users')) {
+                displayQueryResults([{ 'total_users': mockDatabase.users.length }]);
+            } else if (query.startsWith('show tables')) {
+                const tables = Object.keys(mockDatabase).map(table => ({ 'Tables_in_myapp': table }));
+                displayQueryResults(tables);
+            } else if (query.startsWith('describe') || query.startsWith('desc')) {
+                const tableName = query.split(' ')[1] || 'users';
+                if (mockDatabase[tableName]) {
+                    const sampleRow = mockDatabase[tableName][0];
+                    const columns = Object.keys(sampleRow).map(key => ({
+                        'Field': key,
+                        'Type': typeof sampleRow[key],
+                        'Null': 'NO',
+                        'Key': key === 'id' ? 'PRI' : '',
+                        'Default': null,
+                        'Extra': key === 'id' ? 'auto_increment' : ''
+                    }));
+                    displayQueryResults(columns);
+                } else {
+                    resultsPanel.innerHTML = `<div class="empty-state"><p>Table '${tableName}' not found</p></div>`;
+                }
+            } else {
+                // Simulate successful query execution
+                resultsPanel.innerHTML = `<div class="empty-state"><p>Query executed successfully!</p><p>Rows affected: 0</p></div>`;
+            }
+        }
+        
+        // Display query results
+        function displayQueryResults(data) {
+            const resultsPanel = document.getElementById('queryResults');
+            
+            if (!Array.isArray(data) || data.length === 0) {
+                resultsPanel.innerHTML = `<div class="empty-state"><p>No results found</p></div>`;
+                return;
+            }
+            
+            const headers = Object.keys(data[0]);
+            let html = '<div class="table-header">';
+            headers.forEach(header => {
+                html += `<div class="table-cell">${header}</div>`;
+            });
+            html += '</div>';
+            
+            data.forEach(row => {
+                html += '<div class="table-row">';
+                headers.forEach(header => {
+                    html += `<div class="table-cell">${row[header] !== undefined ? row[header] : ''}</div>`;
+                });
+                html += '</div>';
+            });
+            
+            resultsPanel.innerHTML = html;
+        }
+        
+        // Create a new file
+        function createNewFile(type, defaultName, defaultContent) {
+            const newFile = {
+                id: Date.now().toString(),
+                name: defaultName,
+                content: defaultContent,
+                type: type,
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            };
+            
+            files.push(newFile);
+            renderFileList();
+            openFileInTab(newFile.id);
+            
+            // Rename functionality
+            const newName = prompt('Enter file name:', newFile.name);
+            if (newName && newName.trim()) {
+                newFile.name = newName.trim();
+                document.getElementById('currentFile').textContent = newFile.name;
+                renderFileList();
+                renderEditorTabs();
+            }
+        }
+        
+        // Create new HTML file
+        function createNewHtmlFile() {
+            createNewFile('html', `new-file-${files.length + 1}.html`, `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New File</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+    </style>
+</head>
+<body>
+    <h1>New HTML File</h1>
+    <p>Edit this content as needed.</p>
+</body>
+</html>`);
+        }
+        
+        // Create new JSON file
+        function createNewJsonFile() {
+            createNewFile('json', `data-${files.length + 1}.json`, `{
+  "key": "value",
+  "array": [1, 2, 3],
+  "nested": {
+    "property": "example"
+  }
+}`);
+        }
+        
+        // Create new database file
+        function createNewDatabaseFile() {
+            createNewFile('database', `table-${files.length + 1}.db`, `[
+  {
+    "id": 1,
+    "name": "John Doe",
+    "email": "john@example.com",
+    "age": 30
+  },
+  {
+    "id": 2,
+    "name": "Jane Smith",
+    "email": "jane@example.com",
+    "age": 25
+  }
+]`);
+        }
+        
+        // Create new MySQL file
+        function createNewMysqlFile() {
+            createNewFile('mysql', `queries-${files.length + 1}.sql`, `-- MySQL Queries
+-- Write your SQL queries here
+
+SELECT * FROM users;
+SELECT * FROM products;
+SHOW TABLES;
+DESCRIBE users;`);
+        }
+        
+        // Save current file
+        function saveFile() {
+            if (!currentFileId) {
+                showNotification('No file selected to save!', true);
+                return;
+            }
+            
+            const file = files.find(f => f.id === currentFileId);
+            if (file) {
+                file.content = editor.getValue();
+                file.updatedAt = new Date().toISOString();
+                showNotification('File saved successfully!');
+                renderFileList();
+                
+                // Update viewers if needed
+                if (file.type === 'json') {
+                    displayJSON(file.content);
+                } else if (file.type === 'database') {
+                    displayDatabase(file.content);
+                }
+            }
+        }
+        
+        // Download current file
+        function downloadFile() {
+            if (!currentFileId) {
+                showNotification('No file selected to download!', true);
+                return;
+            }
+            
+            const file = files.find(f => f.id === currentFileId);
+            if (file) {
+                const blob = new Blob([file.content], { 
+                    type: file.type === 'json' ? 'application/json' : 
+                          file.type === 'mysql' ? 'application/sql' : 'text/html' 
+                });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = file.name;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showNotification(`Downloaded: ${file.name}`);
+            }
+        }
+        
+        // Delete current file
+        function deleteFile() {
+            if (!currentFileId) {
+                showNotification('No file selected to delete!', true);
+                return;
+            }
+            
+            if (confirm('Are you sure you want to delete this file?')) {
+                // Close tab first
+                closeTab(currentFileId);
+                
+                // Remove from files array
+                files = files.filter(f => f.id !== currentFileId);
+                currentFileId = null;
+                renderFileList();
+            }
+        }
+        
+        // Format code based on type
+        function formatCode() {
+            if (!currentFileId) return;
+            
+            const file = files.find(f => f.id === currentFileId);
+            if (!file) return;
+            
+            try {
+                const code = editor.getValue();
+                let formatted;
+                
+                if (file.type === 'json' || file.type === 'database') {
+                    const parsed = JSON.parse(code);
+                    formatted = JSON.stringify(parsed, null, 2);
+                } else if (file.type === 'mysql') {
+                    // Simple SQL formatting
+                    formatted = code.replace(/;/g, ';\n').replace(/\s+/g, ' ').trim();
+                    formatted = formatted.split('\n').map(line => line.trim()).join('\n');
+                } else {
+                    // Simple HTML formatting
+                    formatted = code.replace(/></g, '>\n<');
+                    formatted = formatted.replace(/\n\s*\n/g, '\n');
+                }
+                
+                editor.setValue(formatted);
+                showNotification('Code formatted!');
+                
+                // Update viewers
+                if (file.type === 'json') {
+                    displayJSON(formatted);
+                } else if (file.type === 'database') {
+                    displayDatabase(formatted);
+                }
+            } catch (e) {
+                showNotification('Error formatting code!', true);
+            }
+        }
+        
+        // Update code statistics
+        function updateStats() {
+            const value = editor.getValue();
+            const charCount = value.length;
+            const lineCount = value.split('\n').length;
+            
+            document.getElementById('charCount').textContent = `Characters: ${charCount}`;
+            document.getElementById('lineCount').textContent = `Lines: ${lineCount}`;
+        }
+        
+        // Insert HTML tag at cursor position
+        function insertTag(tag) {
+            const cursor = editor.getCursor();
+            const selection = editor.getSelection();
+            let wrappedContent;
+            
+            if (tag === 'a') {
+                wrappedContent = `<a href="#">${selection || 'Link text'}</a>`;
+            } else if (tag === 'img') {
+                wrappedContent = '<img src="image.jpg" alt="Description" />';
+            } else if (tag === 'button') {
+                wrappedContent = `<button>${selection || 'Click me'}</button>`;
+            } else {
+                wrappedContent = `<${tag}>${selection || 'Content'}</${tag}>`;
+            }
+            
+            editor.replaceSelection(wrappedContent);
+            editor.focus();
+        }
+        
+        // Fullscreen editor
+        function toggleFullscreen() {
+            if (fullscreenMode) {
+                // Exit fullscreen
+                document.body.removeChild(fullscreenElement);
+                fullscreenMode = false;
+                document.getElementById('fullscreenBtn').innerHTML = '⛶ Fullscreen';
+            } else {
+                // Enter fullscreen
+                if (!currentFileId) {
+                    showNotification('Open a file first!', true);
+                    return;
+                }
+                
+                const file = files.find(f => f.id === currentFileId);
+                fullscreenElement = document.createElement('div');
+                fullscreenElement.className = 'fullscreen-editor';
+                fullscreenElement.innerHTML = `
+                    <div class="fullscreen-header">
+                        <h2>${file.name}</h2>
+                        <div class="fullscreen-actions">
+                            <button class="btn save" id="fsSaveBtn">💾 Save</button>
+                            <button class="btn download" id="fsDownloadBtn">⬇️ Download</button>
+                            <button class="btn" id="fsExitBtn">✕ Exit Fullscreen</button>
+                        </div>
+                    </div>
+                    <div class="fullscreen-container">
+                        <textarea id="fsCodeEditor">${editor.getValue()}</textarea>
+                    </div>
+                `;
+                
+                document.body.appendChild(fullscreenElement);
+                fullscreenMode = true;
+                document.getElementById('fullscreenBtn').innerHTML = '❐ Exit Fullscreen';
+                
+                // Initialize fullscreen editor
+                const fsEditor = CodeMirror.fromTextArea(document.getElementById('fsCodeEditor'), {
+                    mode: editor.getOption('mode'),
+                    theme: 'monokai',
+                    lineNumbers: true,
+                    autoCloseTags: true,
+                    autoCloseBrackets: true,
+                    matchBrackets: true,
+                    autoMatchParens: true,
+                    closeBrackets: true,
+                    styleActiveLine: true,
+                    foldGutter: true,
+                    gutters: ["CodeMirror-linenumbers", "CodeMirror-foldgutter"],
+                    indentUnit: 2,
+                    tabSize: 2,
+                    indentWithTabs: false,
+                    lineWrapping: true,
+                    lineWiseCopyCut: true,
+                    extraKeys: {
+                        "Ctrl-Space": "autocomplete",
+                        "Tab": "indentMore",
+                        "Shift-Tab": "indentLess",
+                        "Ctrl-F": "findPersistent",
+                        "Ctrl-G": "findNext",
+                        "Ctrl-Shift-G": "findPrev"
+                    }
+                });
+                
+                // Fullscreen button events
+                document.getElementById('fsSaveBtn').addEventListener('click', () => {
+                    const file = files.find(f => f.id === currentFileId);
+                    if (file) {
+                        file.content = fsEditor.getValue();
+                        file.updatedAt = new Date().toISOString();
+                        showNotification('File saved successfully!');
+                        renderFileList();
+                    }
+                });
+                
+                document.getElementById('fsDownloadBtn').addEventListener('click', () => {
+                    const file = files.find(f => f.id === currentFileId);
+                    if (file) {
+                        const blob = new Blob([fsEditor.getValue()], { 
+                            type: file.type === 'json' ? 'application/json' : 
+                                  file.type === 'mysql' ? 'application/sql' : 'text/html' 
+                        });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = file.name;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                        showNotification(`Downloaded: ${file.name}`);
+                    }
+                });
+                
+                document.getElementById('fsExitBtn').addEventListener('click', toggleFullscreen);
+            }
+        }
+        
+        // Show notification
+        function showNotification(message, isError = false, isMysql = false) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = 'notification';
+            if (isError) {
+                notification.classList.add('error');
+            } else if (isMysql) {
+                notification.classList.add('mysql');
+            }
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Event listeners for toolbar buttons
+        function setupToolbar() {
+            // Format button
+            document.getElementById('formatBtn').addEventListener('click', formatCode);
+            
+            // Basic formatting buttons
+            document.getElementById('boldBtn').addEventListener('click', () => {
+                const selection = editor.getSelection();
+                editor.replaceSelection(`<strong>${selection}</strong>`);
+            });
+            
+            document.getElementById('italicBtn').addEventListener('click', () => {
+                const selection = editor.getSelection();
+                editor.replaceSelection(`<em>${selection}</em>`);
+            });
+            
+            document.getElementById('underlineBtn').addEventListener('click', () => {
+                const selection = editor.getSelection();
+                editor.replaceSelection(`<u>${selection}</u>`);
+            });
+            
+            document.getElementById('linkBtn').addEventListener('click', () => {
+                const url = prompt('Enter URL:', 'https://');
+                const text = editor.getSelection() || 'Link text';
+                if (url) {
+                    editor.replaceSelection(`<a href="${url}">${text}</a>`);
+                }
+            });
+            
+            document.getElementById('imageBtn').addEventListener('click', () => {
+                const src = prompt('Enter image URL:', '');
+                const alt = prompt('Enter alt text:', 'Description');
+                if (src) {
+                    editor.replaceSelection(`<img src="${src}" alt="${alt}" />`);
+                }
+            });
+            
+            document.getElementById('codeBtn').addEventListener('click', () => {
+                const selection = editor.getSelection();
+                editor.replaceSelection(`<code>${selection}</code>`);
+            });
+            
+            // Fullscreen button
+            document.getElementById('fullscreenBtn').addEventListener('click', toggleFullscreen);
+            
+            // MySQL connection button
+            document.getElementById('connectBtn').addEventListener('click', () => {
+                const host = document.getElementById('hostInput').value;
+                const database = document.getElementById('databaseInput').value;
+                showNotification(`Connected to database '${database}' on ${host}!`, false, true);
+            });
+            
+            // Table selection
+            document.querySelectorAll('.table-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    document.querySelectorAll('.table-item').forEach(t => t.classList.remove('active'));
+                    item.classList.add('active');
+                    currentTable = item.textContent;
+                    
+                    // Display table data
+                    if (mockDatabase[currentTable]) {
+                        displayQueryResults(mockDatabase[currentTable]);
+                    }
+                });
+            });
+            
+            // Execute SQL query when Enter is pressed in editor (for SQL mode)
+            editor.on('keydown', (cm, event) => {
+                if (event.key === 'Enter' && event.ctrlKey) {
+                    const mode = editor.getOption('mode');
+                    if (mode === 'text/x-sql') {
+                        const query = editor.getSelection() || editor.getValue();
+                        executeSQLQuery(query);
+                        showNotification('Query executed!', false, true);
+                    }
+                }
+            });
+            
+            // Tool buttons
+            document.querySelectorAll('.tool-btn').forEach(btn => {
+                if (btn.dataset.tag) {
+                    btn.addEventListener('click', () => insertTag(btn.dataset.tag));
+                }
+            });
+        }
+        
+        // Main event listeners
+        document.getElementById('newHtmlBtn').addEventListener('click', createNewHtmlFile);
+        document.getElementById('newJsonBtn').addEventListener('click', createNewJsonFile);
+        document.getElementById('newDbBtn').addEventListener('click', createNewDatabaseFile);
+        document.getElementById('newMysqlBtn').addEventListener('click', createNewMysqlFile);
+        document.getElementById('saveFileBtn').addEventListener('click', saveFile);
+        document.getElementById('downloadFileBtn').addEventListener('click', downloadFile);
+        document.getElementById('deleteFileBtn').addEventListener('click', deleteFile);
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initEditor();
+            setupToolbar();
+            renderFileList();
+            if (files.length > 0) {
+                openFileInTab(files[0].id);
+            }
+        });
+    </script>
+</body>
+</html>
+

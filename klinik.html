@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Klinik Sehat & Inventory Obat</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f9f9f9;
+      padding: 20px;
+      color: #333;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 25px;
+      padding: 15px;
+      background: #2c3e50;
+      color: white;
+      border-radius: 10px;
+    }
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 10px 20px;
+      background: #3498db;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #2980b9;
+      font-weight: bold;
+    }
+    section {
+      display: none;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+    section.active {
+      display: block;
+    }
+    h2 {
+      margin-bottom: 15px;
+      color: #2980b9;
+    }
+    form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+    @media (max-width: 768px) {
+      form {
+        grid-template-columns: 1fr;
+      }
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+    button {
+      padding: 10px 20px;
+      background: #2ecc71;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      grid-column: span 2;
+    }
+    button:hover {
+      background: #27ae60;
+    }
+    .btn-cetak {
+      background: #9b59b6;
+    }
+    .btn-cetak:hover {
+      background: #8e44ad;
+    }
+    .btn-danger {
+      background: #e74c3c !important;
+    }
+    .btn-danger:hover {
+      background: #c0392b !important;
+    }
+    .btn-info {
+      background: #3498db !important;
+    }
+    .btn-info:hover {
+      background: #2980b9 !important;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+    th {
+      background: #f2f2f2;
+    }
+    #surat {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🏥 Klinik Sehat & Inventory Obat</h1>
+      <p>Sistem Manajemen Pasien & Stok Obat</p>
+    </header>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab('pasien')">Pendaftaran Pasien</button>
+      <button class="tab-btn" onclick="openTab('obat')">Inventory Obat</button>
+      <button class="tab-btn" onclick="openTab('riwayat')">Riwayat Pasien</button>
+      <button class="tab-btn" onclick="openTab('stok')">Stok Obat</button>
+      <button class="tab-btn" onclick="openTab('cetak')">Cetak Surat</button>
+    </div>
+
+    <!-- Pendaftaran Pasien -->
+    <section id="pasien" class="active">
+      <h2>📝 Pendaftaran & Rekam Medis</h2>
+      <form id="form-pasien">
+        <div>
+          <label>Nama Lengkap</label>
+          <input type="text" id="nama-pasien" required />
+        </div>
+        <div>
+          <label>Usia</label>
+          <input type="number" id="usia" min="0" max="120" required />
+        </div>
+        <div>
+          <label>Keluhan</label>
+          <textarea id="keluhan" rows="3" required></textarea>
+        </div>
+        <div>
+          <label>Diagnosa</label>
+          <textarea id="diagnosa" rows="2" required></textarea>
+        </div>
+        <div>
+          <label>Resep Obat (pisahkan dengan koma)</label>
+          <input type="text" id="resep" placeholder="Paracetamol, Amoxicillin" />
+        </div>
+        <button type="submit">Simpan Rekam Medis</button>
+      </form>
+    </section>
+
+    <!-- Inventory Obat -->
+    <section id="obat">
+      <h2>💊 Tambah Stok Obat</h2>
+      <form id="form-obat">
+        <div>
+          <label>Nama Obat</label>
+          <input type="text" id="nama-obat" required />
+        </div>
+        <div>
+          <label>Jumlah Masuk</label>
+          <input type="number" id="jumlah-masuk" min="1" required />
+        </div>
+        <button type="submit">Tambah Stok</button>
+      </form>
+    </section>
+
+    <!-- Riwayat Pasien -->
+    <section id="riwayat">
+      <h2>📋 Riwayat Pasien</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Nama</th>
+            <th>Usia</th>
+            <th>Keluhan</th>
+            <th>Diagnosa</th>
+            <th>Resep</th>
+            <th>Tanggal</th>
+          </tr>
+        </thead>
+        <tbody id="list-riwayat"></tbody>
+      </table>
+    </section>
+
+    <!-- Stok Obat -->
+    <section id="stok">
+      <h2>📦 Stok Obat Saat Ini</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Nama Obat</th>
+            <th>Stok Tersedia</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="list-stok"></tbody>
+      </table>
+    </section>
+
+    <!-- Cetak Surat -->
+    <section id="cetak">
+      <h2>🖨️ Cetak Surat Keterangan</h2>
+      <form id="form-cetak">
+        <div>
+          <label>Nama Pasien</label>
+          <input type="text" id="nama-surat" required />
+        </div>
+        <div>
+          <label>Usia</label>
+          <input type="number" id="usia-surat" min="0" required />
+        </div>
+        <div>
+          <label>Jenis Surat</label>
+          <select id="jenis-surat" required>
+            <option value="">-- Pilih Jenis Surat --</option>
+            <option value="sakit">Surat Keterangan Sakit</option>
+            <option value="sehat">Surat Keterangan Sehat</option>
+          </select>
+        </div>
+        <div id="lama-sakit" style="display:none;">
+          <label>Lama Sakit (hari)</label>
+          <input type="number" id="lama-hari" min="1" />
+        </div>
+        <div id="keterangan-sehat" style="display:none;">
+          <label>Keterangan Tambahan (Opsional)</label>
+          <textarea id="ket-sehat" rows="2"></textarea>
+        </div>
+        <button type="submit" class="btn-cetak">Cetak Surat</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- Area Cetak (Tersembunyi) -->
+  <div id="surat">
+    <div id="surat-content"></div>
+  </div>
+
+  <script>
+    // === DATA ===
+    let pasien = JSON.parse(localStorage.getItem('pasien')) || [];
+    let obat = JSON.parse(localStorage.getItem('obat')) || [];
+
+    // === FUNGSI TAB ===
+    function openTab(tabName) {
+      document.querySelectorAll('section').forEach(sec => sec.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(tabName).classList.add('active');
+      document.querySelector(`.tab-btn[onclick="openTab('${tabName}')"]`).classList.add('active');
+
+      if (tabName === 'riwayat') renderRiwayat();
+      if (tabName === 'stok') renderStok();
+    }
+
+    // === TOMBOL JENIS SURAT ===
+    document.getElementById('jenis-surat').addEventListener('change', function() {
+      const jenis = this.value;
+      document.getElementById('lama-sakit').style.display = jenis === 'sakit' ? 'block' : 'none';
+      document.getElementById('keterangan-sehat').style.display = jenis === 'sehat' ? 'block' : 'none';
+    });
+
+    // === CETAK SURAT ===
+    document.getElementById('form-cetak').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const nama = document.getElementById('nama-surat').value;
+      const usia = document.getElementById('usia-surat').value;
+      const jenis = document.getElementById('jenis-surat').value;
+
+      let suratHTML = '';
+      const now = new Date();
+      const tanggal = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+
+      if (jenis === 'sakit') {
+        const lama = document.getElementById('lama-hari').value || '1';
+        suratHTML = `
+          <div style="width: 700px; margin: 0 auto; font-family: Arial, sans-serif; padding: 30px;">
+            <div style="text-align: center; border-bottom: 2px solid black; padding-bottom: 10px;">
+              <h2>PRAKTEK KEPERAWATAN</h2>
+              <p>Ponorogo Kota Sehat</p>
+              <p>Telp: ...............</p>
+            </div>
+            <div style="margin-top: 30px;">
+              <p style="text-align: right;">${tanggal}</p>
+              <h3 style="text-align: center; margin: 30px 0;">SURAT KETERANGAN SAKIT</h3>
+              <p>Yang bertanda tangan di bawah ini:</p>
+              <p>Nama: ........................................</p>
+              
+              <p>Menyatakan bahwa:</p>
+              <p>Nama: <strong>${nama}</strong></p>
+              <p>Usia: ${usia} tahun</p>
+              <p>Berdasarkan hasil pemeriksaan, pasien tersebut dinyatakan sakit dan perlu istirahat selama <strong>${lama} hari</strong> terhitung sejak tanggal ${tanggal}.</p>
+              <p>Demikian surat keterangan ini dibuat untuk dipergunakan sebagaimana mestinya.</p>
+            </div>
+            <div style="margin-top: 50px; text-align: right;">
+              <p>Praktek Perawat</p>
+              <br><br>
+              <p><strong>(........................................)</strong></p>
+            </div>
+          </div>
+        `;
+      } else if (jenis === 'sehat') {
+        const ket = document.getElementById('ket-sehat').value || 'dinyatakan sehat secara medis.';
+        suratHTML = `
+          <div style="width: 700px; margin: 0 auto; font-family: Arial, sans-serif; padding: 30px;">
+            <div style="text-align: center; border-bottom: 2px solid black; padding-bottom: 10px;">
+              <h2>PRAKTEK KEPERAWATAN</h2>
+              <p>Ponorogo Kota Sehat</p>
+              <p>Telp: ...............</p>
+            </div>
+            <div style="margin-top: 30px;">
+              <p style="text-align: right;">${tanggal}</p>
+              <h3 style="text-align: center; margin: 30px 0;">SURAT KETERANGAN SEHAT</h3>
+              <p>Yang bertanda tangan di bawah ini:</p>
+              <p>Nama: ........................................</p>
+              
+              <p>Menyatakan bahwa:</p>
+              <p>Nama: <strong>${nama}</strong></p>
+              <p>Usia: ${usia} tahun</p>
+              <p>Berdasarkan hasil pemeriksaan, pasien tersebut ${ket}</p>
+              <p>Surat keterangan ini berlaku selama 1 bulan sejak tanggal dikeluarkan.</p>
+              <p>Demikian surat keterangan ini dibuat untuk dipergunakan sebagaimana mestinya.</p>
+            </div>
+            <div style="margin-top: 50px; text-align: right;">
+              <p>Praktek Perawat</p>
+              <br><br>
+              <p><strong>(........................................)</strong></p>
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById('surat-content').innerHTML = suratHTML;
+
+      const printWindow = window.open('', '_blank');
+      printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Surat Keterangan</title>
+          <style>
+            body { margin: 0; }
+            @media print {
+              body { margin: 0; }
+            }
+          </style>
+        </head>
+        <body onload="window.print(); setTimeout(() => window.close(), 100);">
+          ${suratHTML}
+        </body>
+        </html>
+      `);
+      printWindow.document.close();
+    });
+
+    // === SIMPAN PASIEN ===
+    document.getElementById('form-pasien').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const nama = document.getElementById('nama-pasien').value;
+      const usia = document.getElementById('usia').value;
+      const keluhan = document.getElementById('keluhan').value;
+      const diagnosa = document.getElementById('diagnosa').value;
+      const resepInput = document.getElementById('resep').value;
+
+      const resepList = resepInput ? resepInput.split(',').map(r => r.trim()) : [];
+      
+      let stokCukup = true;
+      resepList.forEach(obatNama => {
+        const item = obat.find(o => o.nama.toLowerCase() === obatNama.toLowerCase());
+        if (!item || item.stok < 1) {
+          stokCukup = false;
+        }
+      });
+
+      if (!stokCukup) {
+        alert("❌ Stok obat tidak mencukupi untuk resep ini!");
+        return;
+      }
+
+      resepList.forEach(obatNama => {
+        const item = obat.find(o => o.nama.toLowerCase() === obatNama.toLowerCase());
+        if (item) item.stok -= 1;
+      });
+
+      const rekam = {
+        id: pasien.length + 1,
+        nama,
+        usia,
+        keluhan,
+        diagnosa,
+        resep: resepList,
+        tanggal: new Date().toLocaleDateString('id-ID')
+      };
+
+      pasien.push(rekam);
+      localStorage.setItem('pasien', JSON.stringify(pasien));
+      localStorage.setItem('obat', JSON.stringify(obat));
+
+      alert("✅ Rekam medis berhasil disimpan!");
+      this.reset();
+      renderStok();
+    });
+
+    // === TAMBAH STOK OBAT ===
+    document.getElementById('form-obat').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const nama = document.getElementById('nama-obat').value.trim();
+      const jumlah = parseInt(document.getElementById('jumlah-masuk').value);
+
+      const existing = obat.find(o => o.nama.toLowerCase() === nama.toLowerCase());
+      if (existing) {
+        existing.stok += jumlah;
+      } else {
+        obat.push({ nama, stok: jumlah });
+      }
+
+      localStorage.setItem('obat', JSON.stringify(obat));
+      alert(`✅ Stok ${nama} ditambahkan sebanyak ${jumlah}`);
+      this.reset();
+      renderStok();
+    });
+
+    // === RENDER ===
+    function renderRiwayat() {
+      const tbody = document.getElementById('list-riwayat');
+      tbody.innerHTML = pasien.map((p, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${p.nama}</td>
+          <td>${p.usia}</td>
+          <td>${p.keluhan}</td>
+          <td>${p.diagnosa}</td>
+          <td>${p.resep.length ? p.resep.join(', ') : '-'}</td>
+          <td>${p.tanggal}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderStok() {
+      const tbody = document.getElementById('list-stok');
+      tbody.innerHTML = obat.length > 0 ? obat.map(o => `
+        <tr>
+          <td>${o.nama}</td>
+          <td>${o.stok}</td>
+          <td>
+            <button class="btn-info" onclick="tambahStokLangsung('${o.nama}')">+ Stok</button>
+            <button class="btn-danger" onclick="hapusObat('${o.nama}')">Hapus</button>
+          </td>
+        </tr>
+      `).join('') : `<tr><td colspan="3" style="text-align:center">Belum ada data obat</td></tr>`;
+    }
+
+    function tambahStokLangsung(nama) {
+      const jumlah = prompt(`Tambah stok untuk "${nama}". Masukkan jumlah:`);
+      if (jumlah && !isNaN(jumlah) && parseInt(jumlah) > 0) {
+        const item = obat.find(o => o.nama === nama);
+        if (item) {
+          item.stok += parseInt(jumlah);
+          localStorage.setItem('obat', JSON.stringify(obat));
+          renderStok();
+          alert(`Stok ${nama} ditambah ${jumlah}`);
+        }
+      }
+    }
+
+    function hapusObat(nama) {
+      if (confirm(`Yakin hapus obat "${nama}" dari daftar?`)) {
+        obat = obat.filter(o => o.nama !== nama);
+        localStorage.setItem('obat', JSON.stringify(obat));
+        renderStok();
+      }
+    }
+
+    // === INISIALISASI ===
+    renderStok();
+  </script>
+</body>
+</html>

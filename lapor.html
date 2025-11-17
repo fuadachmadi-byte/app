@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Pengajuan Barang Rusak</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .form-container {
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+        .print-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+        }
+        .item-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid #ef4444;
+        }
+        .item-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .total-badge {
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .print-container {
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .form-container {
+                border-radius: 0 !important;
+                box-shadow: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen py-8 px-4">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8 no-print">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">
+                <i class="fas fa-tools mr-3 text-red-500"></i>
+                Aplikasi Pengajuan Barang Rusak
+            </h1>
+            <p class="text-gray-600">Laporkan barang yang rusak beserta estimasi biaya perbaikan/penggantian</p>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-8">
+            <!-- Form Section -->
+            <div class="form-container bg-white no-print">
+                <div class="bg-red-500 text-white p-6">
+                    <h2 class="text-2xl font-semibold flex items-center">
+                        <i class="fas fa-file-alt mr-3"></i>
+                        Form Pengajuan
+                    </h2>
+                </div>
+                <div class="p-6">
+                    <form id="damageForm">
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-medium mb-2" for="itemName">
+                                Nama Barang <span class="text-red-500">*</span>
+                            </label>
+                            <input 
+                                type="text" 
+                                id="itemName" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent transition"
+                                placeholder="Contoh: Laptop Dell XPS 13"
+                                required
+                            >
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-medium mb-2" for="damageDescription">
+                                Deskripsi Kerusakan <span class="text-red-500">*</span>
+                            </label>
+                            <textarea 
+                                id="damageDescription" 
+                                rows="4"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent transition"
+                                placeholder="Jelaskan secara detail kerusakan yang terjadi..."
+                                required
+                            ></textarea>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-medium mb-2" for="estimatedCost">
+                                Estimasi Biaya (Rp) <span class="text-red-500">*</span>
+                            </label>
+                            <input 
+                                type="number" 
+                                id="estimatedCost" 
+                                min="0"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent transition"
+                                placeholder="Contoh: 1500000"
+                                required
+                            >
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-medium mb-2" for="responsiblePerson">
+                                Nama Penanggung Jawab <span class="text-red-500">*</span>
+                            </label>
+                            <input 
+                                type="text" 
+                                id="responsiblePerson" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent transition"
+                                placeholder="Nama orang yang bertanggung jawab"
+                                required
+                            >
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-medium mb-2" for="priority">
+                                Prioritas <span class="text-red-500">*</span>
+                            </label>
+                            <select 
+                                id="priority" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent transition"
+                                required
+                            >
+                                <option value="">Pilih prioritas</option>
+                                <option value="rendah">Rendah</option>
+                                <option value="sedang">Sedang</option>
+                                <option value="tinggi">Tinggi</option>
+                                <option value="mendesak">Mendesak</option>
+                            </select>
+                        </div>
+
+                        <div class="flex gap-4">
+                            <button 
+                                type="submit" 
+                                class="submit-btn flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-4 px-6 rounded-lg transition duration-200 ease-in-out"
+                            >
+                                <i class="fas fa-paper-plane mr-2"></i>
+                                Ajukan Pengajuan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- List Section -->
+            <div class="form-container bg-white">
+                <div class="bg-red-500 text-white p-6">
+                    <h2 class="text-2xl font-semibold flex items-center">
+                        <i class="fas fa-list mr-3"></i>
+                        Daftar Pengajuan
+                        <span id="totalItems" class="ml-2 bg-white text-red-500 px-2 py-1 rounded-full text-sm font-bold">0</span>
+                    </h2>
+                </div>
+                <div class="p-6">
+                    <div id="itemsList" class="space-y-4 max-h-96 overflow-y-auto">
+                        <div class="text-center text-gray-500 py-8">
+                            <i class="fas fa-inbox text-4xl mb-2"></i>
+                            <p>Belum ada pengajuan</p>
+                        </div>
+                    </div>
+                    
+                    <div id="totalSection" class="mt-6 p-4 rounded-lg hidden">
+                        <div class="flex justify-between items-center">
+                            <span class="text-lg font-semibold text-gray-700">Total Estimasi Biaya:</span>
+                            <span id="totalAmount" class="text-xl font-bold total-badge text-white px-4 py-2 rounded-lg">
+                                Rp 0
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Print Button -->
+                    <div class="mt-6 no-print">
+                        <button 
+                            onclick="printReport()"
+                            class="print-btn w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg transition duration-200 ease-in-out flex items-center justify-center"
+                        >
+                            <i class="fas fa-print mr-2"></i>
+                            Cetak Laporan Pengajuan
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden print container for better formatting -->
+    <div id="printContainer" class="print-container hidden">
+        <div class="max-w-4xl mx-auto p-8">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">LAPORAN PENGADUAN BARANG RUSAK</h1>
+                <p class="text-gray-600">Tanggal: <span id="printDate"></span></p>
+            </div>
+            
+            <div id="printContent"></div>
+            
+            <div class="mt-12">
+                <div class="flex justify-between">
+                    <div class="text-center">
+                        <p class="font-semibold mb-16">Mengetahui,</p>
+                        <p class="border-t border-gray-800 pt-2">Kepala Departemen</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="font-semibold mb-16">Hormat kami,</p>
+                        <p class="border-t border-gray-800 pt-2">Penanggung Jawab</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data storage (in real app, this would be saved to a database)
+        let damageReports = [];
+        
+        // DOM Elements
+        const form = document.getElementById('damageForm');
+        const itemsList = document.getElementById('itemsList');
+        const totalItems = document.getElementById('totalItems');
+        const totalSection = document.getElementById('totalSection');
+        const totalAmount = document.getElementById('totalAmount');
+        const printContainer = document.getElementById('printContainer');
+        const printContent = document.getElementById('printContent');
+        const printDate = document.getElementById('printDate');
+        
+        // Format currency
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(amount);
+        }
+        
+        // Get priority badge color
+        function getPriorityColor(priority) {
+            const colors = {
+                'rendah': 'bg-green-100 text-green-800',
+                'sedang': 'bg-yellow-100 text-yellow-800',
+                'tinggi': 'bg-orange-100 text-orange-800',
+                'mendesak': 'bg-red-100 text-red-800'
+            };
+            return colors[priority] || 'bg-gray-100 text-gray-800';
+        }
+        
+        // Get priority icon
+        function getPriorityIcon(priority) {
+            const icons = {
+                'rendah': 'fa-check-circle',
+                'sedang': 'fa-exclamation-circle',
+                'tinggi': 'fa-exclamation-triangle',
+                'mendesak': 'fa-fire'
+            };
+            return icons[priority] || 'fa-info-circle';
+        }
+        
+        // Calculate total cost
+        function calculateTotal() {
+            const total = damageReports.reduce((sum, report) => sum + report.estimatedCost, 0);
+            return total;
+        }
+        
+        // Update UI
+        function updateUI() {
+            // Update total items count
+            totalItems.textContent = damageReports.length;
+            
+            // Update list
+            if (damageReports.length === 0) {
+                itemsList.innerHTML = `
+                    <div class="text-center text-gray-500 py-8">
+                        <i class="fas fa-inbox text-4xl mb-2"></i>
+                        <p>Belum ada pengajuan</p>
+                    </div>
+                `;
+                totalSection.classList.add('hidden');
+            } else {
+                itemsList.innerHTML = damageReports.map((report, index) => `
+                    <div class="item-card bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-gray-800 text-lg">${report.itemName}</h3>
+                            <span class="text-sm font-medium ${getPriorityColor(report.priority)} px-2 py-1 rounded-full flex items-center">
+                                <i class="fas ${getPriorityIcon(report.priority)} mr-1"></i>
+                                ${report.priority.charAt(0).toUpperCase() + report.priority.slice(1)}
+                            </span>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-2"><strong>Penanggung Jawab:</strong> ${report.responsiblePerson}</p>
+                        <p class="text-gray-600 text-sm mb-3">${report.damageDescription}</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-red-600 font-bold">${formatCurrency(report.estimatedCost)}</span>
+                            <button 
+                                onclick="deleteReport(${index})"
+                                class="text-red-500 hover:text-red-700 transition"
+                                title="Hapus pengajuan"
+                            >
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+                
+                totalSection.classList.remove('hidden');
+                totalAmount.textContent = formatCurrency(calculateTotal());
+            }
+        }
+        
+        // Delete report
+        window.deleteReport = function(index) {
+            if (confirm('Apakah Anda yakin ingin menghapus pengajuan ini?')) {
+                damageReports.splice(index, 1);
+                updateUI();
+            }
+        };
+        
+        // Print report
+        function printReport() {
+            if (damageReports.length === 0) {
+                alert('Tidak ada data untuk dicetak!');
+                return;
+            }
+            
+            // Format current date
+            const now = new Date();
+            const options = { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            printDate.textContent = now.toLocaleDateString('id-ID', options);
+            
+            // Generate print content
+            let printHTML = `
+                <div class="space-y-6">
+                    ${damageReports.map((report, index) => `
+                        <div class="border border-gray-300 rounded-lg p-6">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <h3 class="text-xl font-bold text-gray-800">${index + 1}. ${report.itemName}</h3>
+                                    <p class="text-gray-600"><strong>Penanggung Jawab:</strong> ${report.responsiblePerson}</p>
+                                </div>
+                                <span class="px-3 py-1 rounded-full text-sm font-medium ${
+                                    report.priority === 'rendah' ? 'bg-green-100 text-green-800' :
+                                    report.priority === 'sedang' ? 'bg-yellow-100 text-yellow-800' :
+                                    report.priority === 'tinggi' ? 'bg-orange-100 text-orange-800' :
+                                    'bg-red-100 text-red-800'
+                                }">
+                                    ${report.priority.charAt(0).toUpperCase() + report.priority.slice(1)}
+                                </span>
+                            </div>
+                            <div class="mb-4">
+                                <h4 class="font-semibold text-gray-700 mb-2">Deskripsi Kerusakan:</h4>
+                                <p class="text-gray-600">${report.damageDescription}</p>
+                            </div>
+                            <div class="bg-gray-50 p-3 rounded">
+                                <p class="font-semibold text-red-600">Estimasi Biaya: ${formatCurrency(report.estimatedCost)}</p>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div class="mt-8 p-4 bg-gray-50 rounded-lg">
+                    <div class="flex justify-between items-center">
+                        <span class="text-lg font-semibold text-gray-700">Total Estimasi Biaya:</span>
+                        <span class="text-xl font-bold text-red-600">${formatCurrency(calculateTotal())}</span>
+                    </div>
+                </div>
+            `;
+            
+            printContent.innerHTML = printHTML;
+            
+            // Show print container and trigger print
+            printContainer.classList.remove('hidden');
+            printContainer.classList.add('block');
+            
+            // Temporarily hide original content for clean print
+            document.body.classList.add('print-mode');
+            
+            window.print();
+            
+            // Restore original view
+            printContainer.classList.add('hidden');
+            document.body.classList.remove('print-mode');
+        }
+        
+        // Form submission
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const report = {
+                itemName: document.getElementById('itemName').value,
+                damageDescription: document.getElementById('damageDescription').value,
+                estimatedCost: parseInt(document.getElementById('estimatedCost').value),
+                responsiblePerson: document.getElementById('responsiblePerson').value,
+                priority: document.getElementById('priority').value,
+                timestamp: new Date().toISOString()
+            };
+            
+            damageReports.push(report);
+            updateUI();
+            
+            // Reset form
+            form.reset();
+            
+            // Show success message
+            alert('Pengajuan berhasil ditambahkan!');
+        });
+        
+        // Initialize UI
+        updateUI();
+    </script>
+</body>
+</html>
+

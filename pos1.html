@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechStore - Penjualan & Service Komputer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            color: white;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+            gap: 10px;
+        }
+        
+        .tab-btn {
+            padding: 12px 24px;
+            background: rgba(255,255,255,0.1);
+            border: 2px solid transparent;
+            border-radius: 30px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .tab-btn.active {
+            background: white;
+            color: #667eea;
+            border-color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        
+        .product-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .product-image {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            margin: 0 auto 15px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 40px;
+        }
+        
+        .product-name {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .product-price {
+            font-size: 20px;
+            font-weight: 800;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-buy {
+            background: #28a745;
+            color: white;
+            width: 100%;
+        }
+        
+        .btn-buy:hover {
+            background: #218838;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+        
+        .form-group textarea {
+            height: 120px;
+            resize: vertical;
+        }
+        
+        .btn-submit {
+            background: #667eea;
+            color: white;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .btn-submit:hover {
+            background: #5a6fd8;
+        }
+        
+        .cart-summary {
+            background: #e8f4fd;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+        
+        .cart-items {
+            margin-bottom: 15px;
+        }
+        
+        .cart-total {
+            font-size: 18px;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: #28a745;
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transform: translateX(200%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        /* Invoice Styles */
+        #invoice-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .invoice-content {
+            background: white;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 20px;
+            padding: 30px;
+            position: relative;
+        }
+        
+        .close-invoice {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .print-btn {
+            background: #28a745;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            margin-top: 20px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .print-btn:hover {
+            background: #218838;
+        }
+        
+        .invoice-header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 20px;
+        }
+        
+        .invoice-header h2 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .invoice-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        .invoice-table th,
+        .invoice-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        .invoice-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        .invoice-total {
+            text-align: right;
+            font-size: 18px;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        /* Riwayat Invoice Styles */
+        .history-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .search-container {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .search-container input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+        
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .history-table th,
+        .history-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        .history-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        .history-table tr:hover {
+            background: #f0f8ff;
+        }
+        
+        .view-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .view-btn:hover {
+            background: #0056b3;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            gap: 5px;
+        }
+        
+        .pagination button {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .pagination button:hover:not(.active) {
+            background: #f0f0f0;
+        }
+        
+        .pagination button.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .tabs {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .tab-btn {
+                width: 200px;
+            }
+            
+            .invoice-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .history-controls {
+                flex-direction: column;
+            }
+            
+            .pagination {
+                flex-wrap: wrap;
+            }
+        }
+        
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .invoice-content, .invoice-content * {
+                visibility: visible;
+            }
+            .invoice-content {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: auto;
+                margin: 0;
+                padding: 20px;
+                box-shadow: none;
+                border-radius: 0;
+            }
+            .close-invoice, .print-btn {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>TechStore</h1>
+            <p>Solusi Komputer & Aksesoris Terlengkap</p>
+        </header>
+        
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="penjualan">Penjualan</button>
+            <button class="tab-btn" data-tab="service">Service</button>
+            <button class="tab-btn" data-tab="riwayat">Riwayat Invoice</button>
+        </div>
+        
+        <div id="penjualan" class="tab-content active">
+            <h2 style="margin-bottom: 20px; color: #333;">Produk Komputer & Aksesoris</h2>
+            <div class="products-grid" id="products-container">
+                <!-- Products will be loaded here -->
+            </div>
+            
+            <div class="cart-summary" id="cart-summary" style="display: none;">
+                <h3>Keranjang Belanja</h3>
+                <div class="cart-items" id="cart-items"></div>
+                <div class="cart-total">Total: Rp <span id="cart-total">0</span></div>
+                <button class="btn btn-submit" onclick="checkout()">Checkout</button>
+            </div>
+        </div>
+        
+        <div id="service" class="tab-content">
+            <h2 style="margin-bottom: 20px; color: #333;">Layanan Service Komputer</h2>
+            <form id="service-form">
+                <div class="form-group">
+                    <label for="customer-name">Nama Lengkap</label>
+                    <input type="text" id="customer-name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="customer-email">Email</label>
+                    <input type="email" id="customer-email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="customer-phone">Nomor Telepon</label>
+                    <input type="tel" id="customer-phone" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="device-type">Jenis Perangkat</label>
+                    <select id="device-type" required>
+                        <option value="">Pilih Jenis Perangkat</option>
+                        <option value="laptop">Laptop</option>
+                        <option value="desktop">Desktop PC</option>
+                        <option value="server">Server</option>
+                        <option value="monitor">Monitor</option>
+                        <option value="printer">Printer</option>
+                        <option value="lainnya">Lainnya</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="service-type">Jenis Layanan</label>
+                    <select id="service-type" required>
+                        <option value="">Pilih Jenis Layanan</option>
+                        <option value="perbaikan">Perbaikan Hardware</option>
+                        <option value="instalasi">Instalasi Software</option>
+                        <option value="upgrade">Upgrade Komponen</option>
+                        <option value="pembersihan">Pembersihan & Maintenance</option>
+                        <option value="konsultasi">Konsultasi Teknis</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="problem-description">Deskripsi Masalah</label>
+                    <textarea id="problem-description" placeholder="Jelaskan masalah yang dialami..." required></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-submit">Ajukan Service</button>
+            </form>
+        </div>
+        
+        <div id="riwayat" class="tab-content">
+            <h2 style="margin-bottom: 20px; color: #333;">Riwayat Invoice</h2>
+            
+            <div class="history-controls">
+                <div class="search-container">
+                    <input type="text" id="search-invoice" placeholder="Cari berdasarkan nomor invoice, nama pelanggan, atau tanggal..." oninput="filterInvoices()">
+                </div>
+            </div>
+            
+            <div id="history-table-container">
+                <!-- History table will be loaded here -->
+            </div>
+            
+            <div class="pagination" id="pagination">
+                <!-- Pagination buttons will be loaded here -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Invoice Modal -->
+    <div id="invoice-modal">
+        <div class="invoice-content">
+            <button class="close-invoice" onclick="closeInvoice()">&times;</button>
+            <div id="invoice-content"></div>
+            <button class="print-btn" onclick="printInvoice()">Cetak Invoice</button>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">
+        Pesanan berhasil ditambahkan!
+    </div>
+
+    <script>
+        // Data produk
+        const products = [
+            {
+                id: 1,
+                name: "Laptop Gaming ASUS ROG",
+                price: 15000000,
+                category: "laptop",
+                icon: "💻"
+            },
+            {
+                id: 2,
+                name: "Monitor Dell 27\" 4K",
+                price: 4500000,
+                category: "monitor",
+                icon: "🖥️"
+            },
+            {
+                id: 3,
+                name: "Keyboard Mechanical RGB",
+                price: 850000,
+                category: "accessories",
+                icon: "⌨️"
+            },
+            {
+                id: 4,
+                name: "Mouse Gaming Logitech",
+                price: 650000,
+                category: "accessories",
+                icon: "🖱️"
+            },
+            {
+                id: 5,
+                name: "RAM DDR4 16GB",
+                price: 1200000,
+                category: "components",
+                icon: "💾"
+            },
+            {
+                id: 6,
+                name: "SSD NVMe 1TB",
+                price: 1800000,
+                category: "storage",
+                icon: "💿"
+            }
+        ];
+
+        // Service prices
+        const servicePrices = {
+            perbaikan: 350000,
+            instalasi: 150000,
+            upgrade: 250000,
+            pembersihan: 200000,
+            konsultasi: 100000
+        };
+
+        // Riwayat invoice
+        let invoices = JSON.parse(localStorage.getItem('techstore_invoices')) || [];
+        let filteredInvoices = [...invoices];
+        let currentPage = 1;
+        const itemsPerPage = 5;
+
+        // Keranjang belanja
+        let cart = [];
+        let currentService = null;
+
+        // DOM Elements
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const productsContainer = document.getElementById('products-container');
+        const serviceForm = document.getElementById('service-form');
+        const notification = document.getElementById('notification');
+        const cartSummary = document.getElementById('cart-summary');
+        const cartItems = document.getElementById('cart-items');
+        const cartTotal = document.getElementById('cart-total');
+        const invoiceModal = document.getElementById('invoice-modal');
+        const invoiceContent = document.getElementById('invoice-content');
+        const historyTableContainer = document.getElementById('history-table-container');
+        const paginationContainer = document.getElementById('pagination');
+
+        // Initialize
+        function init() {
+            renderProducts();
+            setupEventListeners();
+            renderHistory();
+        }
+
+        // Render products
+        function renderProducts() {
+            productsContainer.innerHTML = products.map(product => `
+                <div class="product-card">
+                    <div class="product-image">${product.icon}</div>
+                    <div class="product-name">${product.name}</div>
+                    <div class="product-price">Rp ${product.price.toLocaleString('id-ID')}</div>
+                    <button class="btn btn-buy" onclick="addToCart(${product.id})">Beli Sekarang</button>
+                </div>
+            `).join('');
+        }
+
+        // Tab switching
+        function setupEventListeners() {
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const tab = button.getAttribute('data-tab');
+                    
+                    // Update active tab button
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    
+                    // Show active content
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    document.getElementById(tab).classList.add('active');
+                    
+                    // Refresh history when switching to riwayat tab
+                    if (tab === 'riwayat') {
+                        renderHistory();
+                    }
+                });
+            });
+
+            // Service form submission
+            serviceForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                submitServiceRequest();
+            });
+        }
+
+        // Add to cart
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (product) {
+                cart.push(product);
+                updateCartDisplay();
+                showNotification('Produk berhasil ditambahkan ke keranjang!');
+            }
+        }
+
+        // Update cart display
+        function updateCartDisplay() {
+            if (cart.length === 0) {
+                cartSummary.style.display = 'none';
+                return;
+            }
+
+            cartSummary.style.display = 'block';
+            
+            const itemsHTML = cart.map(item => `
+                <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #ddd;">
+                    <span>${item.name}</span>
+                    <span>Rp ${item.price.toLocaleString('id-ID')}</span>
+                </div>
+            `).join('');
+            
+            cartItems.innerHTML = itemsHTML;
+            
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            cartTotal.textContent = total.toLocaleString('id-ID');
+        }
+
+        // Show notification
+        function showNotification(message) {
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Submit service request
+        function submitServiceRequest() {
+            const formData = {
+                name: document.getElementById('customer-name').value,
+                email: document.getElementById('customer-email').value,
+                phone: document.getElementById('customer-phone').value,
+                deviceType: document.getElementById('device-type').value,
+                serviceType: document.getElementById('service-type').value,
+                problem: document.getElementById('problem-description').value,
+                price: servicePrices[document.getElementById('service-type').value] || 0,
+                date: new Date().toLocaleDateString('id-ID'),
+                invoiceNumber: 'SRV-' + Date.now().toString().slice(-6),
+                type: 'service'
+            };
+
+            // Add to invoices
+            invoices.unshift(formData);
+            saveInvoices();
+            
+            currentService = formData;
+            
+            // Reset form
+            serviceForm.reset();
+            
+            // Show success notification and generate invoice
+            showNotification('Permintaan service berhasil dikirim!');
+            setTimeout(() => {
+                generateServiceInvoice(formData);
+            }, 1000);
+        }
+
+        // Checkout function
+        function checkout() {
+            if (cart.length === 0) return;
+            
+            const customerName = prompt("Masukkan nama Anda untuk invoice:");
+            if (!customerName) return;
+            
+            const customerEmail = prompt("Masukkan email Anda:");
+            if (!customerEmail) return;
+            
+            const invoiceData = {
+                type: 'penjualan',
+                customerName: customerName,
+                customerEmail: customerEmail,
+                items: [...cart],
+                total: cart.reduce((sum, item) => sum + item.price, 0),
+                date: new Date().toLocaleDateString('id-ID'),
+                invoiceNumber: 'INV-' + Date.now().toString().slice(-6)
+            };
+            
+            // Add to invoices
+            invoices.unshift(invoiceData);
+            saveInvoices();
+            
+            // Clear cart
+            cart = [];
+            updateCartDisplay();
+            
+            generateSalesInvoice(invoiceData);
+            showNotification('Pembelian berhasil! Invoice telah dibuat.');
+        }
+
+        // Save invoices to localStorage
+        function saveInvoices() {
+            localStorage.setItem('techstore_invoices', JSON.stringify(invoices));
+            filteredInvoices = [...invoices];
+        }
+
+        // Generate sales invoice
+        function generateSalesInvoice(data) {
+            const itemsHTML = data.items.map(item => `
+                <tr>
+                    <td>${item.name}</td>
+                    <td>Rp ${item.price.toLocaleString('id-ID')}</td>
+                </tr>
+            `).join('');
+            
+            const invoiceHTML = `
+                <div class="invoice-header">
+                    <h2>INVOICE PENJUALAN</h2>
+                    <p>TechStore - Solusi Komputer & Aksesoris</p>
+                </div>
+                
+                <div class="invoice-info">
+                    <div>
+                        <strong>No. Invoice:</strong> ${data.invoiceNumber}<br>
+                        <strong>Tanggal:</strong> ${data.date}
+                    </div>
+                    <div>
+                        <strong>Pelanggan:</strong> ${data.customerName}<br>
+                        <strong>Email:</strong> ${data.customerEmail}
+                    </div>
+                </div>
+                
+                <table class="invoice-table">
+                    <thead>
+                        <tr>
+                            <th>Deskripsi Produk</th>
+                            <th>Harga</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${itemsHTML}
+                    </tbody>
+                </table>
+                
+                <div class="invoice-total">
+                    <strong>Total: Rp ${data.total.toLocaleString('id-ID')}</strong>
+                </div>
+                
+                <div style="margin-top: 30px; text-align: center; color: #666;">
+                    <p>Terima kasih telah berbelanja di TechStore!</p>
+                    <p>Simpan invoice ini sebagai bukti pembelian.</p>
+                </div>
+            `;
+            
+            invoiceContent.innerHTML = invoiceHTML;
+            invoiceModal.style.display = 'flex';
+        }
+
+        // Generate service invoice
+        function generateServiceInvoice(data) {
+            const serviceTypeNames = {
+                perbaikan: 'Perbaikan Hardware',
+                instalasi: 'Instalasi Software',
+                upgrade: 'Upgrade Komponen',
+                pembersihan: 'Pembersihan & Maintenance',
+                konsultasi: 'Konsultasi Teknis'
+            };
+            
+            const invoiceHTML = `
+                <div class="invoice-header">
+                    <h2>INVOICE SERVICE</h2>
+                    <p>TechStore - Solusi Komputer & Aksesoris</p>
+                </div>
+                
+                <div class="invoice-info">
+                    <div>
+                        <strong>No. Invoice:</strong> ${data.invoiceNumber}<br>
+                        <strong>Tanggal:</strong> ${data.date}
+                    </div>
+                    <div>
+                        <strong>Pelanggan:</strong> ${data.name}<br>
+                        <strong>Email:</strong> ${data.email}<br>
+                        <strong>Telepon:</strong> ${data.phone}
+                    </div>
+                </div>
+                
+                <table class="invoice-table">
+                    <thead>
+                        <tr>
+                            <th>Deskripsi Layanan</th>
+                            <th>Harga</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <strong>${serviceTypeNames[data.serviceType] || data.serviceType}</strong><br>
+                                Perangkat: ${data.deviceType}<br>
+                                Masalah: ${data.problem}
+                            </td>
+                            <td>Rp ${data.price.toLocaleString('id-ID')}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="invoice-total">
+                    <strong>Total: Rp ${data.price.toLocaleString('id-ID')}</strong>
+                </div>
+                
+                <div style="margin-top: 30px; text-align: center; color: #666;">
+                    <p>Terima kasih telah menggunakan layanan TechStore!</p>
+                    <p>Tim kami akan segera menghubungi Anda.</p>
+                </div>
+            `;
+            
+            invoiceContent.innerHTML = invoiceHTML;
+            invoiceModal.style.display = 'flex';
+        }
+
+        // Close invoice modal
+        function closeInvoice() {
+            invoiceModal.style.display = 'none';
+        }
+
+        // Print invoice
+        function printInvoice() {
+            window.print();
+        }
+
+        // Filter invoices
+        function filterInvoices() {
+            const searchTerm = document.getElementById('search-invoice').value.toLowerCase();
+            
+            if (!searchTerm) {
+                filteredInvoices = [...invoices];
+            } else {
+                filteredInvoices = invoices.filter(invoice => {
+                    const invoiceNumber = invoice.invoiceNumber.toLowerCase();
+                    const customerName = invoice.type === 'penjualan' ? 
+                        invoice.customerName.toLowerCase() : 
+                        invoice.name.toLowerCase();
+                    const date = invoice.date.toLowerCase();
+                    
+                    return invoiceNumber.includes(searchTerm) || 
+                           customerName.includes(searchTerm) || 
+                           date.includes(searchTerm);
+                });
+            }
+            
+            currentPage = 1;
+            renderHistory();
+        }
+
+        // Render history table
+        function renderHistory() {
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const paginatedInvoices = filteredInvoices.slice(startIndex, endIndex);
+            
+            if (filteredInvoices.length === 0) {
+                historyTableContainer.innerHTML = `
+                    <div class="empty-state">
+                        <h3>Belum ada invoice</h3>
+                        <p>Mulai transaksi penjualan atau service untuk melihat riwayat invoice.</p>
+                    </div>
+                `;
+                paginationContainer.innerHTML = '';
+                return;
+            }
+            
+            const tableHTML = `
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>No. Invoice</th>
+                            <th>Tipe</th>
+                            <th>Pelanggan</th>
+                            <th>Tanggal</th>
+                            <th>Total</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${paginatedInvoices.map(invoice => {
+                            const total = invoice.type === 'penjualan' ? 
+                                invoice.total : 
+                                invoice.price;
+                            const customerName = invoice.type === 'penjualan' ? 
+                                invoice.customerName : 
+                                invoice.name;
+                                
+                            return `
+                                <tr>
+                                    <td>${invoice.invoiceNumber}</td>
+                                    <td>${invoice.type === 'penjualan' ? 'Penjualan' : 'Service'}</td>
+                                    <td>${customerName}</td>
+                                    <td>${invoice.date}</td>
+                                    <td>Rp ${total.toLocaleString('id-ID')}</td>
+                                    <td>
+                                        <button class="view-btn" onclick="viewInvoice('${invoice.invoiceNumber}')">Lihat</button>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+            
+            historyTableContainer.innerHTML = tableHTML;
+            renderPagination();
+        }
+
+        // Render pagination
+        function renderPagination() {
+            const totalPages = Math.ceil(filteredInvoices.length / itemsPerPage);
+            
+            if (totalPages <= 1) {
+                paginationContainer.innerHTML = '';
+                return;
+            }
+            
+            let paginationHTML = '';
+            
+            // Previous button
+            paginationHTML += `<button onclick="changePage(${Math.max(1, currentPage - 1)})" ${currentPage === 1 ? 'disabled' : ''}>&laquo;</button>`;
+            
+            // Page numbers
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= currentPage - 2 && i <= currentPage + 2)) {
+                    paginationHTML += `<button class="${i === currentPage ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
+                } else if (i === currentPage - 3 || i === currentPage + 3) {
+                    paginationHTML += `<span>...</span>`;
+                }
+            }
+            
+            // Next button
+            paginationHTML += `<button onclick="changePage(${Math.min(totalPages, currentPage + 1)})" ${currentPage === totalPages ? 'disabled' : ''}>&raquo;</button>`;
+            
+            paginationContainer.innerHTML = paginationHTML;
+        }
+
+        // Change page
+        function changePage(page) {
+            currentPage = page;
+            renderHistory();
+        }
+
+        // View invoice
+        function viewInvoice(invoiceNumber) {
+            const invoice = invoices.find(inv => inv.invoiceNumber === invoiceNumber);
+            if (invoice) {
+                if (invoice.type === 'penjualan') {
+                    generateSalesInvoice(invoice);
+                } else {
+                    generateServiceInvoice(invoice);
+                }
+            }
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target === invoiceModal) {
+                closeInvoice();
+            }
+        }
+
+        // Initialize the app
+        init();
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Aplikasi Peminjaman Barang</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; max-width: 900px; }
+    h1 { margin-bottom: 5px; }
+    .flex { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .card { border:1px solid #ddd; padding:12px; border-radius:6px; margin-bottom:12px; background:#fafafa; }
+    input, button, select { padding:6px; font-size:14px; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; }
+    th, td { padding:8px; border:1px solid #eee; text-align:left; }
+    .btn { cursor:pointer; border:0; padding:6px 10px; border-radius:4px; }
+    .btn-primary { background:#007bff; color:white; }
+    .btn-danger { background:#dc3545; color:white; }
+    .btn-warning { background:#ffc107; color:black; }
+    .muted { color:#666; font-size:13px; }
+    .small { font-size:13px; }
+  </style>
+</head>
+<body>
+  <h1>Aplikasi Peminjaman Barang</h1>
+  <p class="muted">Sederhana, data tersimpan di browser (localStorage). Cocok untuk latihan dan kebutuhan kecil.</p>
+
+  <div class="card">
+    <h3>Tambah Barang</h3>
+    <div class="flex">
+      <input id="itemName" placeholder="Nama barang" />
+      <input id="itemQty" type="number" min="1" placeholder="Jumlah" style="width:100px"/>
+      <button id="addItemBtn" class="btn btn-primary">Tambah</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Daftar Barang</h3>
+    <div class="flex">
+      <label class="small">Filter:</label>
+      <select id="filterStatus">
+        <option value="all">Semua</option>
+        <option value="available">Tersedia</option>
+        <option value="borrowed">Sedang Dipinjam</option>
+      </select>
+      <input id="searchBox" placeholder="Cari nama..." />
+      <button id="resetBtn" class="btn">Reset</button>
+    </div>
+
+    <table id="itemsTable">
+      <thead>
+        <tr>
+          <th>Nama</th>
+          <th>Jumlah Total</th>
+          <th>Jumlah Tersedia</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Riwayat Peminjaman</h3>
+    <table id="historyTable">
+      <thead>
+        <tr>
+          <th>Barang</th>
+          <th>Peminjam</th>
+          <th>Tanggal Pinjam</th>
+          <th>Tanggal Kembali</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+<script>
+<script>
+/*
+Simple inventory/loan app using localStorage.
+Data model:
+- items: [{id, name, qtyTotal, qtyAvailable}]
+- loans: [{id, itemId, borrower, dateBorrow, dateReturn/null}]
+*/
+
+const LS_KEY = 'loan_app_v1';
+let state = { items: [], loans: [] };
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) state = JSON.parse(raw);
+  } catch(e) {
+    console.error('Failed to load state', e);
+  }
+}
+function saveState() {
+  localStorage.setItem(LS_KEY, JSON.stringify(state));
+}
+
+function uid(prefix='id') {
+  return prefix + '_' + Math.random().toString(36).slice(2,9);
+}
+
+// DOM refs
+const itemName = document.getElementById('itemName');
+const itemQty = document.getElementById('itemQty');
+const addItemBtn = document.getElementById('addItemBtn');
+const itemsTableBody = document.querySelector('#itemsTable tbody');
+const historyTableBody = document.querySelector('#historyTable tbody');
+const filterStatus = document.getElementById('filterStatus');
+const searchBox = document.getElementById('searchBox');
+const resetBtn = document.getElementById('resetBtn');
+
+function renderItems() {
+  const filter = filterStatus.value;
+  const q = searchBox.value.trim().toLowerCase();
+  itemsTableBody.innerHTML = '';
+  state.items.forEach(item => {
+    if (filter === 'available' && item.qtyAvailable <= 0) return;
+    if (filter === 'borrowed' && item.qtyAvailable === item.qtyTotal) return;
+    if (q && !item.name.toLowerCase().includes(q)) return;
+
+    const tr = document.createElement('tr');
+    const status = item.qtyAvailable > 0 ? 'Tersedia' : 'Dipinjam semua';
+    tr.innerHTML = `
+      <td>${escapeHtml(item.name)}</td>
+      <td>${item.qtyTotal}</td>
+      <td>${item.qtyAvailable}</td>
+      <td>${status}</td>
+      <td></td>
+    `;
+    const actions = tr.querySelector('td:last-child');
+
+    // Borrow button
+    const borrowBtn = document.createElement('button');
+    borrowBtn.className = 'btn btn-primary small';
+    borrowBtn.textContent = 'Pinjam';
+    borrowBtn.disabled = item.qtyAvailable <= 0;
+    borrowBtn.onclick = () => promptBorrow(item.id);
+    actions.appendChild(borrowBtn);
+
+    // Return button (bulk return)
+    const returnBtn = document.createElement('button');
+    returnBtn.className = 'btn btn-warning small';
+    returnBtn.textContent = 'Kembalikan';
+    returnBtn.style.marginLeft = '6px';
+    returnBtn.onclick = () => returnAllForItem(item.id);
+    actions.appendChild(returnBtn);
+
+    // Delete button
+    const delBtn = document.createElement('button');
+    delBtn.className = 'btn btn-danger small';
+    delBtn.textContent = 'Hapus';
+    delBtn.style.marginLeft = '6px';
+    delBtn.onclick = () => {
+      if (confirm('Hapus barang ini? Semua riwayat terkait akan dihapus.')) {
+        deleteItem(item.id);
+      }
+    };
+    actions.appendChild(delBtn);
+
+    itemsTableBody.appendChild(tr);
+  });
+}
+
+function renderHistory() {
+  historyTableBody.innerHTML = '';
+  // show most recent first
+  const sorted = [...state.loans].sort((a,b)=> new Date(b.dateBorrow) - new Date(a.dateBorrow));
+  sorted.forEach(loan => {
+    const item = state.items.find(i=>i.id===loan.itemId) || {name: '(hapus)'};
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${escapeHtml(item.name)}</td>
+      <td>${escapeHtml(loan.borrower)}</td>
+      <td>${formatDate(loan.dateBorrow)}</td>
+      <td>${loan.dateReturn ? formatDate(loan.dateReturn) : '<i>Belum kembali</i>'}</td>
+      <td></td>
+    `;
+    const actions = tr.querySelector('td:last-child');
+    if (!loan.dateReturn) {
+      const ret = document.createElement('button');
+      ret.className = 'btn btn-primary small';
+      ret.textContent = 'Tandai Kembali';
+      ret.onclick = () => markReturn(loan.id);
+      actions.appendChild(ret);
+    } else {
+      const info = document.createElement('span');
+      info.className = 'muted';
+      info.textContent = 'Selesai';
+      actions.appendChild(info);
+    }
+    historyTableBody.appendChild
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+function formatDate(d) {
+  if (!d) return '';
+  const dt = new Date(d);
+  if (isNaN(dt)) return d;
+  return dt.toLocaleString();
+}
+
+/* Actions */
+function addItem() {
+  const name = itemName.value.trim();
+  const qty = parseInt(itemQty.value, 10);
+  if (!name) { alert('Masukkan nama barang'); return; }
+  if (!qty || qty <= 0) { alert('Jumlah harus > 0'); return; }
+
+  const it = {
+    id: uid('item'),
+    name,
+    qtyTotal: qty,
+    qtyAvailable: qty
+  };
+  state.items.push(it);
+  saveState();
+  renderItems();
+  itemName.value = '';
+  itemQty.value = '';
+}
+
+function promptBorrow(itemId) {
+  const item = state.items.find(i => i.id === itemId);
+  if (!item) return alert('Barang tidak ditemukan');
+  const borrower = prompt(`Nama peminjam untuk "${item.name}":`);
+  if (!borrower) return;
+  const countStr = prompt(`Jumlah yang dipinjam (tersedia: ${item.qtyAvailable}):`, '1');
+  const count = parseInt(countStr, 10);
+  if (!count || count <= 0 || count > item.qtyAvailable) {
+    return alert('Jumlah tidak valid');
+  }
+  borrow(itemId, borrower.trim(), count);
+}
+
+function borrow(itemId, borrower, count=1) {
+  const item = state.items.find(i => i.id === itemId);
+  if (!item) return alert('Barang tidak ditemukan');
+  if (item.qtyAvailable < count) return alert('Stok tidak cukup');
+
+  for (let i=0;i<count;i++){
+    const loan = {
+      id: uid('loan'),
+      itemId: item.id,
+      borrower,
+      dateBorrow: new Date().toISOString(),
+      dateReturn: null
+    };
+    state.loans.push(loan);
+  }
+  item.qtyAvailable -= count;
+  saveState();
+  renderItems();
+  renderHistory();
+}
+
+function markReturn(loanId) {
+  const loan = state.loans.find(l => l.id === loanId);
+  if (!loan) return alert('Riwayat tidak ditemukan');
+  if (loan.dateReturn) return alert('Sudah dikembalikan');
+
+  loan.dateReturn = new Date().toISOString();
+  const item = state.items.find(i => i.id === loan.itemId);
+  if (item) item.qtyAvailable += 1;
+  saveState();
+  renderItems();
+  renderHistory();
+}
+
+function returnAllForItem(itemId) {
+  const item = state.items.find(i => i.id === itemId);
+  if (!item) return;
+  const pending = state.loans.filter(l => l.itemId === itemId && !l.dateReturn);
+  if (!pending.length) return alert('Tidak ada peminjaman yang belum kembali untuk barang ini.');
+  if (!confirm(`Tandai ${pending.length} peminjaman sebagai dikembalikan untuk "${item.name}"?`)) return;
+  pending.forEach(l => {
+    l.dateReturn = new Date().toISOString();
+  });
+  // restore available based on how many returned
+  item.qtyAvailable += pending.length;
+  if (item.qtyAvailable > item.qtyTotal) item.qtyAvailable = item.qtyTotal;
+  saveState();
+  renderItems();
+  renderHistory();
+}
+
+function deleteItem(itemId) {
+  // remove item and related loans
+  state.items = state.items.filter(i => i.id !== itemId);
+  state.loans = state.loans.filter(l => l.itemId !== itemId);
+  saveState();
+  renderItems();
+  renderHistory();
+}
+
+/* Init & events */
+addItemBtn.addEventListener('click', addItem);
+filterStatus.addEventListener('change', renderItems);
+searchBox.addEventListener('input', renderItems);
+resetBtn.addEventListener('click', () => {
+  filterStatus.value = 'all';
+  searchBox.value = '';
+  renderItems();
+});
+
+function init() {
+  loadState();
+  // simple data seed if empty (optional)
+  if (!state.items.length && !state.loans.length) {
+    // example seed
+    state.items.push({ id: uid('item'), name: 'Proyektor', qtyTotal: 1, qtyAvailable: 1 });
+    state.items.push({ id: uid('item'), name: 'Laptop', qtyTotal: 3, qtyAvailable: 3 });
+    saveState();
+  }
+  renderItems();
+  renderHistory();
+}
+
+init();
+</script>
+</body>
+</html>

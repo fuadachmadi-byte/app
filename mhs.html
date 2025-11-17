@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Peminjaman Barang</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.4/css/dataTables.dataTables.min.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --success-color: #4cc9f0;
+            --light-bg: #f8f9fa;
+            --dark-text: #212529;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            background: white;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.15);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.4);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+        }
+        
+        .btn-warning:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(243, 156, 18, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            font-size: 0.8rem;
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(231, 76, 60, 0.4);
+        }
+        
+        .table th {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            font-weight: 600;
+        }
+        
+        .status-available {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        
+        .status-borrowed {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        
+        .form-control {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 12px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(67, 97, 238, 0.25);
+        }
+        
+        .header-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header-section h1 {
+            color: var(--dark-text);
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .header-section p {
+            color: #6c757d;
+            font-size: 1.1rem;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        .modal-content {
+            border-radius: 15px;
+            border: none;
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+        }
+        
+        .table-responsive {
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: #adb5bd;
+        }
+        
+        /* DataTables styling */
+        div.dt-container {
+            padding: 15px 0;
+        }
+        
+        .dt-search input {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 8px 12px;
+            margin-left: 10px;
+        }
+        
+        .dt-length select {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 8px 12px;
+            margin-right: 10px;
+        }
+        
+        .dt-paging .dt-paging-button {
+            margin: 2px;
+        }
+        
+        .dt-paging .dt-paging-button button {
+            border-radius: 5px;
+            padding: 5px 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-box-open me-2"></i>
+                Aplikasi Peminjaman Barang
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        <div class="header-section">
+            <h1><i class="fas fa-warehouse"></i> Manajemen Inventaris</h1>
+            <p>Kelola barang dan catatan peminjaman dengan mudah</p>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addBarangModal">
+                <i class="fas fa-plus me-2"></i>Tambah Barang
+            </button>
+            <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#pinjamBarangModal">
+                <i class="fas fa-hand-holding me-2"></i>Pinjam Barang
+            </button>
+        </div>
+
+        <!-- Barang List -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0"><i class="fas fa-list me-2"></i>Daftar Barang</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="barangTable">
+                                <thead>
+                                    <tr>
+                                        <th>Nama Barang</th>
+                                        <th>Kategori</th>
+                                        <th>Jumlah</th>
+                                        <th>Status</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="barangList">
+                                    <!-- Barang akan ditampilkan di sini -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="barangEmpty" class="empty-state" style="display: none;">
+                            <i class="fas fa-box"></i>
+                            <h5>Belum ada barang tersedia</h5>
+                            <p>Tambahkan barang pertama Anda menggunakan tombol di atas</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Riwayat Peminjaman -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0"><i class="fas fa-history me-2"></i>Riwayat Peminjaman</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="riwayatTable">
+                                <thead>
+                                    <tr>
+                                        <th>Nama Peminjam</th>
+                                        <th>Barang</th>
+                                        <th>Tanggal Pinjam</th>
+                                        <th>Tanggal Kembali</th>
+                                        <th>Status</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="riwayatList">
+                                    <!-- Riwayat akan ditampilkan di sini -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="riwayatEmpty" class="empty-state" style="display: none;">
+                            <i class="fas fa-history"></i>
+                            <h5>Belum ada riwayat peminjaman</h5>
+                            <p>Riwayat peminjaman akan muncul setelah ada transaksi</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tambah/Edit Barang -->
+    <div class="modal fade" id="addBarangModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle"><i class="fas fa-plus me-2"></i>Tambah Barang Baru</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addBarangForm">
+                        <input type="hidden" id="editBarangId">
+                        <div class="mb-3">
+                            <label class="form-label">Nama Barang</label>
+                            <input type="text" class="form-control" id="namaBarang" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Kategori</label>
+                            <select class="form-control" id="kategoriBarang" required>
+                                <option value="">Pilih Kategori</option>
+                                <option value="Elektronik">Elektronik</option>
+                                <option value="Furniture">Furniture</option>
+                                <option value="Alat Tulis">Alat Tulis</option>
+                                <option value="Peralatan Kantor">Peralatan Kantor</option>
+                                <option value="Lainnya">Lainnya</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Jumlah</label>
+                            <input type="number" class="form-control" id="jumlahBarang" min="1" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary" id="saveBarangBtn" onclick="simpanBarang()">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Pinjam Barang -->
+    <div class="modal fade" id="pinjamBarangModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-hand-holding me-2"></i>Pinjam Barang</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="pinjamBarangForm">
+                        <div class="mb-3">
+                            <label class="form-label">Nama Peminjam</label>
+                            <input type="text" class="form-control" id="namaPeminjam" required>
+
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Barang</label>
+                            <select class="form-control" id="barangPinjam" required>
+                                <option value="">Pilih Barang</option>
+                                <!-- Options akan diisi dinamis -->
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Jumlah Dipinjam</label>
+                            <input type="number" class="form-control" id="jumlahPinjam" min="1" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tanggal Kembali</label>
+                            <input type="date" class="form-control" id="tanggalKembali" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-success" onclick="pinjamBarang()">Pinjam</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/2.3.4/js/dataTables.min.js"></script>
+    <script>
+        // Data barang dan riwayat (disimpan dalam localStorage untuk persistensi sementara)
+        let barang = JSON.parse(localStorage.getItem('barang')) || [];
+        let riwayat = JSON.parse(localStorage.getItem('riwayat')) || [];
+        let dataTableRiwayat = null;
+
+        // Inisialisasi aplikasi
+        document.addEventListener('DOMContentLoaded', function() {
+            tampilkanBarang();
+            tampilkanRiwayat();
+            updateDropdownBarang();
+            
+            // Inisialisasi DataTable untuk riwayat menggunakan DataTables v2.3.4
+            dataTableRiwayat = new DataTable('#riwayatTable', {
+                pageLength: 10,
+                lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "All"]],
+                language: {
+                    url: "//cdn.datatables.net/plug-ins/2.3.4/i18n/id.json"
+                },
+                order: [[2, 'desc']], // Urutkan berdasarkan tanggal pinjam terbaru
+                columnDefs: [
+                    { orderable: false, targets: [5] } // Kolom aksi tidak bisa diurutkan
+                ]
+            });
+        });
+
+        // Fungsi untuk menambah/edit barang
+        function simpanBarang() {
+            const editId = document.getElementById('editBarangId').value;
+            const nama = document.getElementById('namaBarang').value;
+            const kategori = document.getElementById('kategoriBarang').value;
+            const jumlah = parseInt(document.getElementById('jumlahBarang').value);
+
+            if (!nama || !kategori || !jumlah) {
+                alert('Semua field harus diisi!');
+                return;
+            }
+
+            if (editId) {
+                // Edit barang yang sudah ada
+                const barangIndex = barang.findIndex(b => b.id == editId);
+                if (barangIndex !== -1) {
+                    barang[barangIndex].nama = nama;
+                    barang[barangIndex].kategori = kategori;
+                    barang[barangIndex].jumlah = jumlah;
+                    barang[barangIndex].status = jumlah > 0 ? 'Tersedia' : 'Dipinjam';
+                }
+            } else {
+                // Tambah barang baru
+                const existingBarang = barang.find(b => b.nama === nama && b.kategori === kategori);
+                if (existingBarang) {
+                    existingBarang.jumlah += jumlah;
+                } else {
+                    barang.push({
+                        id: Date.now(),
+                        nama: nama,
+                        kategori: kategori,
+                        jumlah: jumlah,
+                        status: 'Tersedia'
+                    });
+                }
+            }
+
+            simpanKeStorage();
+            tampilkanBarang();
+            updateDropdownBarang();
+            
+            // Reset form dan tutup modal
+            document.getElementById('addBarangForm').reset();
+            document.getElementById('editBarangId').value = '';
+            document.getElementById('modalTitle').innerHTML = '<i class="fas fa-plus me-2"></i>Tambah Barang Baru';
+            document.getElementById('saveBarangBtn').className = 'btn btn-primary';
+            bootstrap.Modal.getInstance(document.getElementById('addBarangModal')).hide();
+        }
+
+        // Fungsi untuk membuka modal edit barang
+        function editBarang(id) {
+            const barangItem = barang.find(b => b.id == id);
+            if (barangItem) {
+                document.getElementById('editBarangId').value = barangItem.id;
+                document.getElementById('namaBarang').value = barangItem.nama;
+                document.getElementById('kategoriBarang').value = barangItem.kategori;
+                document.getElementById('jumlahBarang').value = barangItem.jumlah;
+                document.getElementById('modalTitle').innerHTML = '<i class="fas fa-edit me-2"></i>Edit Barang';
+                document.getElementById('saveBarangBtn').className = 'btn btn-warning';
+                bootstrap.Modal.getInstance(document.getElementById('addBarangModal')).show();
+            }
+        }
+
+        // Fungsi untuk menghapus barang
+        function hapusBarang(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus barang ini? Barang yang sedang dipinjam tidak bisa dihapus!')) {
+                const barangItem = barang.find(b => b.id == id);
+                if (barangItem && barangItem.jumlah > 0) {
+                    // Cek apakah ada riwayat peminjaman aktif untuk barang ini
+                    const adaPeminjamanAktif = riwayat.some(r => r.barang === barangItem.nama && r.status === 'Dipinjam');
+                    if (adaPeminjamanAktif) {
+                        alert('Tidak bisa menghapus barang yang sedang dipinjam!');
+                        return;
+                    }
+                    
+                    barang = barang.filter(b => b.id != id);
+                    simpanKeStorage();
+                    tampilkanBarang();
+                    updateDropdownBarang();
+                } else {
+                    alert('Tidak bisa menghapus barang yang sedang dipinjam!');
+                }
+            }
+        }
+
+        // Fungsi untuk meminjam barang
+        function pinjamBarang() {
+            const namaPeminjam = document.getElementById('namaPeminjam').value;
+            const barangId = document.getElementById('barangPinjam').value;
+            const jumlahPinjam = parseInt(document.getElementById('jumlahPinjam').value);
+            const tanggalKembali = document.getElementById('tanggalKembali').value;
+
+            if (!namaPeminjam || !barangId || !jumlahPinjam || !tanggalKembali) {
+                alert('Semua field harus diisi!');
+                return;
+            }
+
+            const barangDipinjam = barang.find(b => b.id == barangId);
+            if (!barangDipinjam) {
+                alert('Barang tidak ditemukan!');
+                return;
+            }
+
+            if (jumlahPinjam > barangDipinjam.jumlah) {
+                alert('Jumlah yang dipinjam melebihi stok tersedia!');
+                return;
+            }
+
+            // Kurangi stok barang
+            barangDipinjam.jumlah -= jumlahPinjam;
+            if (barangDipinjam.jumlah === 0) {
+                barangDipinjam.status = 'Dipinjam';
+            }
+
+            // Tambahkan ke riwayat
+            riwayat.push({
+                id: Date.now(),
+                namaPeminjam: namaPeminjam,
+                barang: barangDipinjam.nama,
+                tanggalPinjam: new Date().toISOString().split('T')[0],
+                tanggalKembali: tanggalKembali,
+                status: 'Dipinjam',
+                jumlah: jumlahPinjam
+            });
+
+            simpanKeStorage();
+            tampilkanBarang();
+            tampilkanRiwayat();
+            updateDropdownBarang();
+            
+            // Reset form dan tutup modal
+            document.getElementById('pinjamBarangForm').reset();
+            bootstrap.Modal.getInstance(document.getElementById('pinjamBarangModal')).hide();
+        }
+
+        // Fungsi untuk mengembalikan barang
+        function kembalikanBarang(riwayatId) {
+            if (confirm('Apakah Anda yakin ingin mengembalikan barang ini?')) {
+                const riwayatItem = riwayat.find(r => r.id == riwayatId);
+                if (riwayatItem) {
+                    riwayatItem.status = 'Dikembalikan';
+                    
+                    // Cari barang yang sesuai dan tambahkan stok
+                    const barangItem = barang.find(b => b.nama === riwayatItem.barang);
+                    if (barangItem) {
+                        barangItem.jumlah += riwayatItem.jumlah; // Kembalikan jumlah yang dipinjam
+                        if (barangItem.jumlah > 0) {
+                            barangItem.status = 'Tersedia';
+                        }
+                    }
+                }
+                
+                simpanKeStorage();
+                tampilkanBarang();
+                tampilkanRiwayat();
+            }
+        }
+
+        // Fungsi untuk menampilkan daftar barang
+        function tampilkanBarang() {
+            const tbody = document.getElementById('barangList');
+            const emptyState = document.getElementById('barangEmpty');
+            
+            if (barang.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            tbody.innerHTML = '';
+            
+            barang.forEach(b => {
+                const statusClass = b.jumlah > 0 ? 'status-available' : 'status-borrowed';
+                const statusText = b.jumlah > 0 ? 'Tersedia' : 'Dipinjam';
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${b.nama}</td>
+                    <td>${b.kategori}</td>
+                    <td>${b.jumlah}</td>
+                    <td><span class="${statusClass}">${statusText}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="editBarang(${b.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="hapusBarang(${b.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Fungsi untuk menampilkan riwayat peminjaman
+        function tampilkanRiwayat() {
+            const tbody = document.getElementById('riwayatList');
+            
+            // Clear existing data
+            tbody.innerHTML = '';
+            
+            if (riwayat.length === 0) {
+                document.getElementById('riwayatEmpty').style.display = 'block';
+                return;
+            }
+            
+            document.getElementById('riwayatEmpty').style.display = 'none';
+            
+            riwayat.forEach(r => {
+                const statusClass = r.status === 'Dipinjam' ? 'status-borrowed' : 'status-available';
+                const aksiButton = r.status === 'Dipinjam' ? 
+                    `<button class="btn btn-warning btn-sm" onclick="kembalikanBarang(${r.id})">
+                        <i class="fas fa-undo"></i> Kembalikan
+                    </button>` : 
+                    '<span class="text-muted">Sudah dikembalikan</span>';
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${r.namaPeminjam}</td>
+                    <td>${r.barang}</td>
+                    <td>${r.tanggalPinjam}</td>
+                    <td>${r.tanggalKembali}</td>
+                    <td><span class="${statusClass}">${r.status}</span></td>
+                    <td>${aksiButton}</td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            // Refresh DataTable
+            if (dataTableRiwayat) {
+                dataTableRiwayat.clear();
+                riwayat.forEach(r => {
+                    const statusClass = r.status === 'Dipinjam' ? 'status-borrowed' : 'status-available';
+                    const statusText = r.status;
+                    const aksiButton = r.status === 'Dipinjam' ? 
+                        `<button class="btn btn-warning btn-sm" onclick="kembalikanBarang(${r.id})">
+                            <i class="fas fa-undo"></i> Kembalikan
+                        </button>` : 
+                        '<span class="text-muted">Sudah dikembalikan</span>';
+                    
+                    dataTableRiwayat.row.add([
+                        r.namaPeminjam,
+                        r.barang,
+                        r.tanggalPinjam,
+                        r.tanggalKembali,
+                        `<span class="${statusClass}">${statusText}</span>`,
+                        aksiButton
+                    ]);
+                });
+                dataTableRiwayat.draw();
+            }
+        }
+
+        // Fungsi untuk mengupdate dropdown barang
+        function updateDropdownBarang() {
+            const select = document.getElementById('barangPinjam');
+            select.innerHTML = '<option value="">Pilih Barang</option>';
+            
+            barang
+                .filter(b => b.jumlah > 0)
+                .forEach(b => {
+                    const option = document.createElement('option');
+                    option.value = b.id;
+                    option.textContent = `${b.nama} (${b.jumlah} tersedia)`;
+                    select.appendChild(option);
+                });
+        }
+
+        // Fungsi untuk menyimpan data ke localStorage
+        function simpanKeStorage() {
+            localStorage.setItem('barang', JSON.stringify(barang));
+            localStorage.setItem('riwayat', JSON.stringify(riwayat));
+        }
+    </script>
+</body>
+</html>
+
